@@ -2,11 +2,11 @@
 
 [English](../README.md) · [Présentation française](README.fr.md)
 
-*Synthèse des sources juridiques vérifiées le 17 octobre 2026 ; description de l’architecture web mise à jour le 14 novembre 2026. Ce document décrit le fonctionnement actuel et résume des sources publiques. Il ne constitue ni un avis juridique, ni une analyse d’impact, ni une preuve de conformité.*
+*Synthèse des sources juridiques vérifiées le 17 octobre 2026 ; description de l’architecture web mise à jour le 2 décembre 2026. Ce document décrit le fonctionnement actuel et résume des sources publiques. Il ne constitue ni un avis juridique, ni une analyse d’impact, ni une preuve de conformité.*
 
 ## En bref
 
-L’application est conçue pour fonctionner localement. Elle ne dispose ni de serveur applicatif ni de base cloud. Les données saisies et les résultats conservés localement restent dans le profil IndexedDB du navigateur. Une adresse précise peut identifier une personne. Dans un contexte de soins de maternité, elle peut aussi révéler ou permettre de déduire des informations de santé. Lorsque vous lancez un calcul, le code de calcul exécuté dans le navigateur transmet les lieux des patientes et des membres d’équipe à Google Routes. La requête ne contient ni nom ni identifiant, mais cela ne rend pas automatiquement ces lieux anonymes.
+L’application est conçue pour fonctionner localement. Elle ne dispose ni de serveur applicatif ni de base cloud. Les données saisies et les résultats conservés localement restent dans le profil IndexedDB du navigateur. Une adresse précise peut identifier une personne. Dans un contexte de soins de maternité, elle peut aussi révéler ou permettre de déduire des informations de santé. Lorsque vous lancez un calcul, le code de calcul exécuté dans le navigateur transmet les lieux des patientes et des membres d’équipe, ainsi que celui de la maison de naissance si configuré, à Google Routes. La requête ne contient ni nom ni identifiant, mais cela ne rend pas automatiquement ces lieux anonymes.
 
 **N’utilisez que des données fictives tant que le DPO et les conseils juridiques n’ont pas validé le traitement, le déploiement et les conditions Google applicables.** L’architecture locale ne vaut pas autorisation juridique ou contractuelle.
 
@@ -16,8 +16,9 @@ L’application est conçue pour fonctionner localement. Elle ne dispose ni de s
 | --- | --- |
 | Noms, adresses/lieux, parité et éligibilité PEC 100 % des patientes ; équipes, noms et lieux des membres ; capacités et cohortes | Saisis et conservés localement dans IndexedDB du navigateur. Les identifiants de fiches sont créés dans l’interface. |
 | Historique local éventuellement présent | Conservé dans IndexedDB ; les calculs Google de la version actuelle ne l’alimentent pas. |
+| Adresse facultative de la maison de naissance | Saisie dans Configuration et conservée dans IndexedDB ; incluse dans les sauvegardes JSON. Effacée par « Tout supprimer ». |
 | Clé API Google Maps | Conservée dans le stockage local du navigateur (`localStorage`), et non dans IndexedDB ou l’export. Elle est lue par le code de calcul exécuté dans le navigateur. Toute personne ayant accès au profil du navigateur peut la lire ; restreignez-la à l’API Routes et à l’origine de l’application. |
-| Lieux des patientes et des membres actifs, options d’itinéraire et métadonnées techniques de requête | Transmis à Google Routes uniquement lorsque l’utilisateur lance un calcul. Google traite ces données selon les conditions et politiques applicables au projet Google concerné. |
+| Lieux des patientes et des membres actifs, lieu de la maison de naissance si configuré, options d’itinéraire et métadonnées techniques de requête | Transmis à Google Routes uniquement lorsque l’utilisateur lance un calcul. Google traite ces données selon les conditions et politiques applicables au projet Google concerné. |
 | Résultats de calcul Google | Reçus par le code de calcul exécuté dans le navigateur et affichés dans l’interface ; gardés en mémoire de la page et non enregistrés dans IndexedDB ni dans l’export. Ils disparaissent au rechargement de la page. |
 
 L’export JSON peut contenir des noms, des adresses, la parité, l’éligibilité PEC 100 % et l’historique local. Protégez ce fichier comme un fichier potentiellement sensible. **Tout supprimer** efface les données des magasins locaux de l’application. Pour supprimer la clé API, utilisez l’action distincte dans Configuration. Ces actions ne suppriment pas les fichiers exportés ni les données éventuellement traitées par Google.
@@ -32,9 +33,11 @@ Dans une application entièrement côté client, la clé API doit être accessib
 
 1. L’interface valide localement les informations requises. Les noms et identifiants stables des fiches restent dans l’interface ; des jetons temporaires sont utilisés pour corréler la réponse au calcul.
 2. L’interface exécute le calcul en TypeScript dans le navigateur. L’optimiseur et la logique d’affectation s’exécutent localement.
-3. Pour calculer les trajets, le code de calcul envoie à Google Routes les lieux d’origine (membres actifs des équipes) et de destination (patientes), avec les options vélo et transports en commun. L’application ne fait pas de recherche d’adresse ou d’autocomplétion pendant la saisie.
+3. Pour calculer les trajets, le code de calcul envoie à Google Routes les lieux d’origine (membres actifs des équipes et maison de naissance si configurée) et de destination (patientes), avec les options vélo et transports en commun. L’application ne fait pas de recherche d’adresse ou d’autocomplétion pendant la saisie.
 4. Les noms, jetons, identifiants de fiches, parité, capacités, critères d’éligibilité et résultats d’affectation ne sont pas inclus dans la requête de routage. Google reçoit néanmoins les lieux et des métadonnées de requête ; l’omission de ces autres champs ne prouve pas que les lieux soient anonymes.
 5. Le code de calcul combine les temps de trajet disponibles avec les contraintes locales pour produire une proposition. Les calculs Google sont affichés en mémoire et ne sont pas enregistrés dans l’historique persistant.
+
+Le temps maison de naissance → domicile est affiché une fois par patiente dans les détails de la proposition. Il n’intervient pas dans l’affectation aux équipes. Si aucun des deux modes n’est disponible, l’interface indique « Non disponible » sans bloquer la répartition. Ces trajets ajoutent deux éléments de matrice Google par patiente ; ils respectent la limite globale de 625 éléments par calcul. Comme les autres durées Google, ils restent en mémoire et ne sont ni enregistrés ni exportés.
 
 Une adresse ou une coordonnée n’est pas nécessairement une donnée de santé par nature. Ici, l’application la relie localement à une patiente suivie pour des soins de maternité. Il est prudent de traiter le lieu comme une donnée personnelle et potentiellement comme une donnée de santé. L’envoi à un prestataire est un traitement, même si l’application ne conserve pas le résultat.
 

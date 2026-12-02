@@ -26,7 +26,7 @@ const run = z.object({
 });
 const backup = z.object({
   format: z.literal("patient-dispatch-planner"), schemaVersion: z.literal(1),
-  data: z.object({ teams: z.array(team), cohorts: z.array(cohort), settings: z.array(z.object({ id: z.literal("default") })), runs: z.array(run) }),
+  data: z.object({ teams: z.array(team), cohorts: z.array(cohort), settings: z.array(z.object({ id: z.literal("default"), birthCentre: z.object(location).optional() })), runs: z.array(run) }),
 });
 
 export function parseBackup(text: string) {

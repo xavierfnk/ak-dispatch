@@ -118,6 +118,7 @@ export async function calculateWithProvider(
   validateMatrix(matrix, effectiveRequest.teams.length, effectiveRequest.cohort.patients.length);
   response.routeLookup.elementCount = matrix.elementCount;
   response.candidateTravelCosts = matrix.candidateCosts;
+  response.birthCentreTravelTimes = matrix.birthCentreTravelTimes;
   response.unresolvedRoutes = matrix.unresolvedRoutes;
   if (matrix.unresolvedRoutes.length > 0) {
     response.resultStatus = "needs_review";
@@ -223,6 +224,10 @@ function validate(request: CalculateRequest): string[] {
     issues.push(`The local optimizer supports at most ${maxMembers} team members per calculation.`);
   }
 
+  if (request.settings.birthCentre) {
+    const locationIssue = validateLocation(request.settings.birthCentre);
+    if (locationIssue) issues.push(locationIssue);
+  }
   const weights = request.settings.weights;
   const weightSum = weights.capacity + weights.geography + weights.parity;
   if (!finite(weights.capacity) || !finite(weights.geography) || !finite(weights.parity) || weights.capacity < 0 || weights.geography < 0 || weights.parity < 0 || Math.abs(weightSum - 1) > 1e-6) {
@@ -259,7 +264,7 @@ function validateMatrix(matrix: RouteMatrix, teamCount: number, patientCount: nu
 }
 
 function routeElementCount(request: CalculateRequest): number {
-  let elements = 0;
+  let elements = request.settings.birthCentre ? request.cohort.patients.length : 0;
   for (const team of request.teams) elements += team.members.length * request.cohort.patients.length;
   return elements;
 }

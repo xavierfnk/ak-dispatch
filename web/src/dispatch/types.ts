@@ -15,6 +15,7 @@ export interface RouteMatrix {
   costs: number[][];
   candidateCosts: CandidateTravelCost[];
   unresolvedRoutes: UnresolvedRoute[];
+  birthCentreTravelTimes?: CalculateResponse["birthCentreTravelTimes"];
 }
 
 export interface RouteProvider {

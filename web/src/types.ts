@@ -53,6 +53,7 @@ export interface Cohort {
 
 export interface AppSettings {
   id: "default";
+  birthCentre?: LocationFields;
 }
 
 export interface RunRecord {
@@ -97,6 +98,7 @@ export interface CalculateRequest {
   settings: {
     weights: { capacity: number; geography: number; parity: number };
     referenceTravelTimeMinutes: number;
+    birthCentre?: LocationInput;
   };
 }
 

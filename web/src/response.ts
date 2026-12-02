@@ -49,6 +49,11 @@ export const calculateResponseSchema = z.object({
     meanSeconds: number,
     memberSeconds: z.array(z.object({ memberId: z.string(), seconds: z.number().int(), travelMode: z.string().optional() })),
   })),
+  birthCentreTravelTimes: z.array(z.object({
+    patientId: z.string(),
+    seconds: z.number().int().nonnegative().nullable(),
+    travelMode: z.string().optional(),
+  })).optional(),
   assignmentExplanations: z.array(z.object({
     patientId: z.string(),
     teamId: z.string(),

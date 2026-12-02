@@ -22,7 +22,7 @@ interface MatrixElement {
 interface OriginRef {
   teamIndex: number;
   memberIndex: number;
-  member: CalculateRequest["teams"][number]["members"][number];
+  location: Location;
 }
 
 interface RouteOption {
@@ -58,10 +58,13 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
   const origins: OriginRef[] = [];
   request.teams.forEach((team, teamIndex) => {
     team.members.forEach((member, memberIndex) => {
-      origins.push({ teamIndex, memberIndex, member });
+      origins.push({ teamIndex, memberIndex, location: member.location });
     });
   });
   const patientCount = request.cohort.patients.length;
+  const birthCentre = request.settings.birthCentre;
+  const centreIndex = request.teams.length;
+  if (birthCentre) origins.push({ teamIndex: centreIndex, memberIndex: 0, location: birthCentre });
   const matrix: RouteMatrix = {
     elementCount: origins.length * patientCount * travelModes.length,
     costs: request.teams.map(() => new Array<number>(patientCount).fill(0)),
@@ -74,6 +77,11 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
   const cellErrors: string[][][][] = request.teams.map((team) =>
     team.members.map(() => Array.from({ length: patientCount }, () => [] as string[])),
   );
+  if (birthCentre) {
+    bestRoutes.push([Array.from({ length: patientCount }, () => ({ seconds: 0, durationSeconds: 0, mode: "", available: false }))]);
+    cellErrors.push([Array.from({ length: patientCount }, () => [] as string[])]);
+    matrix.birthCentreTravelTimes = [];
+  }
   if (origins.length === 0 || patientCount === 0) return matrix;
 
   for (const travelMode of travelModes) {
@@ -86,7 +94,7 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
         const originChunk = origins.slice(originStart, originEnd);
         const patientChunk = request.cohort.patients.slice(destinationStart, destinationEnd);
         const body: MatrixRequest = {
-          origins: originChunk.map((origin) => ({ waypoint: toWaypoint(origin.member.location) })),
+          origins: originChunk.map((origin) => ({ waypoint: toWaypoint(origin.location) })),
           destinations: patientChunk.map((patient) => ({ waypoint: toWaypoint(patient.location) })),
           travelMode,
         };
@@ -165,6 +173,14 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
       matrix.candidateCosts.push(candidate);
     });
   });
+  if (birthCentre) {
+    matrix.birthCentreTravelTimes = request.cohort.patients.map((patient, patientIndex) => {
+      const route = bestRoutes[centreIndex][0][patientIndex];
+      return route.available
+        ? { patientId: patient.id, seconds: route.seconds, travelMode: route.mode }
+        : { patientId: patient.id, seconds: null };
+    });
+  }
   return matrix;
 }
 
