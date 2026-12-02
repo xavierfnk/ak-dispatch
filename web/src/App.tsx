@@ -12,6 +12,7 @@ import { calculatePlan } from "./dispatch/calculate";
 import type { AppSettings, CalculateRequest, Capacity, Cohort, CohortTeamOverride, LocationFields, Member, Patient, RunRecord, Team } from "./types";
 
 const newId = () => crypto.randomUUID();
+const dispatchIcon = new URL("./dispatch.svg", import.meta.url).href;
 const newToken = (prefix: string) => `${prefix}_${crypto.randomUUID()}`;
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
@@ -776,13 +777,22 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <button className="brand" type="button" disabled={importing} aria-label="Accueil — Répartition des patientes" onClick={() => { setActiveTab("calendar"); setSelectedCohortId(""); setSelectedMonth(""); setActiveRunId(""); }}>
-          <span className="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="5" cy="12" r="2" /><circle cx="19" cy="5" r="2" /><circle cx="19" cy="19" r="2" /><path d="M7 12h3a4 4 0 0 0 4-4V5h3M10 12a4 4 0 0 1 4 4v3h3" /></svg></span>
-          <span><strong>Répartition des patientes</strong><small>Organisation des cohortes</small></span>
+          <span className="brand-mark" aria-hidden="true"><img src={dispatchIcon} width="32" height="32" alt="" /></span>
+          <span><strong>Répartition des patientes</strong><small>Maisons de naissance · Organisation des cohortes</small></span>
         </button>
         <button className={`settings-button ${activeTab === "configuration" ? "is-active" : ""}`} type="button" disabled={importing} aria-label="Configuration" aria-current={activeTab === "configuration" ? "page" : undefined} title="Configuration" onClick={() => setActiveTab("configuration")}>
-          <span aria-hidden="true">⚙</span>
+          <span aria-hidden="true">⚙</span><span>Configuration</span>
         </button>
       </header>
+
+      {activeTab === "calendar" && !selectedCohort && !selectedMonth && (
+        <section className="welcome" aria-label="Organisation des naissances">
+          <div className="welcome-inner">
+            <p className="welcome-description">Préparez les cohortes et les propositions de répartition, mois après mois.</p>
+          </div>
+          <svg className="welcome-wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28C240 64 360 0 650 22S1120 64 1440 12V56H0Z" fill="currentColor" /></svg>
+        </section>
+      )}
 
       <main id="top" className="page">
         {error && <div className="message message-error" role="alert">{error}</div>}
@@ -1181,7 +1191,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <footer className="footer"><span>Répartition des patientes</span></footer>
+        <footer className="footer"><span>Maisons de naissance · Répartition des patientes</span><span>Propositions à relire en équipe</span></footer>
       </main>
     </div>
   );
