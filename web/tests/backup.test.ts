@@ -20,3 +20,12 @@ test("backups with duplicate IDs or unsupported versions are rejected", () => {
   assert.throws(() => parseBackup(JSON.stringify({ format: "patient-dispatch-planner", schemaVersion: 1, data })));
   assert.throws(() => parseBackup(JSON.stringify({ format: "patient-dispatch-planner", schemaVersion: 2, data: { ...data, settings: [] } })));
 });
+
+test("a backup preserves the configured birth-centre location", () => {
+  // given
+  const data = { teams: [], cohorts: [], settings: [{ id: "default", birthCentre: { address: "12 rue Exemple, Paris" } }], runs: [] };
+  // when
+  const imported = parseBackup(JSON.stringify({ format: "patient-dispatch-planner", schemaVersion: 1, data }));
+  // then
+  assert.deepEqual(imported, data);
+});

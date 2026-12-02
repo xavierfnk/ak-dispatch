@@ -307,3 +307,29 @@ test("address and place ID locations are accepted", async () => {
   assert.equal(result.resultStatus, "optimal");
   assert.equal(result.assignments.length, 1);
 });
+
+test("birth-centre routes count towards the limit before contacting the provider", async () => {
+  // given
+  const request = baseRequest();
+  request.cohort.patients = [{ id: "patient", location: { address: "Patient home" }, parity: "primiparous", eligiblePec100: false }];
+  request.teams = [{ id: "team", minPatients: 0, maxPatients: 1, members: [{ id: "member", location: { address: "Member home" } }] }];
+  request.settings.birthCentre = { address: "Birth centre" };
+  const provider = new TestProvider(matrixFor(request, [[60]]), 2);
+  // when / then
+  await assert.rejects(() => calculateWithProvider(request, provider, 3), DispatchValidationError);
+  assert.equal(provider.calls, 0);
+  const result = await calculateWithProvider(request, provider, 4);
+  assert.equal(result.resultStatus, "optimal");
+});
+
+test("invalid birth-centre locations are rejected before contacting the provider", async () => {
+  for (const location of [{ address: " " }, { address: "Paris", placeId: "centre-place" }, { address: "x".repeat(501) }]) {
+    // given
+    const request = baseRequest();
+    request.settings.birthCentre = location;
+    const provider = new TestProvider(matrixFor(request, []));
+    // when / then
+    await assert.rejects(() => calculateWithProvider(request, provider, 625), DispatchValidationError);
+    assert.equal(provider.calls, 0);
+  }
+});

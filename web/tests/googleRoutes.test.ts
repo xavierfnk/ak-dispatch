@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { ProviderError } from "../src/dispatch/errors.ts";
 import { googleRoutesProvider, parseDurationSeconds } from "../src/dispatch/googleRoutes.ts";
+import { calculateWithProvider } from "../src/dispatch/calculate.ts";
 import type { CalculateRequest } from "../src/types.ts";
 
 type FetchHandler = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -175,13 +176,16 @@ test("matrix requests stay within Google waypoint and element limits", async () 
   try {
     const members = Array.from({ length: 26 }, (_, index) => ({ id: `member-${index}`, location: { placeId: `origin-place-${index}` } }));
     const patients = Array.from({ length: 26 }, (_, index) => ({ id: `patient-${index}`, location: { placeId: `destination-place-${index}` }, parity: "primiparous" as const }));
-    const matrix = await googleRoutesProvider("test-key").compute(request(
+    const input = request(
       [{ id: "team", minPatients: 0, maxPatients: 26, members }],
       patients,
-    ));
+    );
+    input.settings.birthCentre = { placeId: "centre-place" };
+    const matrix = await googleRoutesProvider("test-key").compute(input);
     assert.equal(calls, 13);
-    assert.equal(matrix.elementCount, 2 * 26 * 26);
+    assert.equal(matrix.elementCount, 2 * 27 * 26);
     assert.equal(matrix.candidateCosts.length, 26);
+    assert.deepEqual(matrix.birthCentreTravelTimes, patients.map((patient) => ({ patientId: patient.id, seconds: 60, travelMode: "BICYCLE" })));
     assert.ok(modes.has("BICYCLE"));
     assert.ok(modes.has("TRANSIT"));
   } finally {
@@ -210,6 +214,44 @@ test("quota errors are safe and not retried", async () => {
   }
 });
 
+test("birth-centre routes are calculated once per patient without changing team costs", async () => {
+  // given
+  const input = request(
+    [{ id: "team", minPatients: 0, maxPatients: 2, members: [{ id: "member", location: { address: "Member home" } }] }],
+    [
+      { id: "p1", location: { address: "Patient one" }, parity: "primiparous", eligiblePec100: false },
+      { id: "p2", location: { address: "Patient two" }, parity: "multiparous", eligiblePec100: false },
+    ],
+  );
+  input.settings.birthCentre = { address: "Birth centre" };
+  const restore = mockFetch(async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    assert.deepEqual(Object.keys(body).sort(), ["destinations", "origins", "travelMode"]);
+    assert.deepEqual(body.origins, [{ waypoint: { address: "Member home" } }, { waypoint: { address: "Birth centre" } }]);
+    assert.deepEqual(body.destinations, [{ waypoint: { address: "Patient one" } }, { waypoint: { address: "Patient two" } }]);
+    return Response.json(body.origins.flatMap((_origin: unknown, originIndex: number) =>
+      body.destinations.map((_destination: unknown, destinationIndex: number) => ({
+        originIndex, destinationIndex, condition: "ROUTE_EXISTS",
+        duration: `${originIndex === 0 ? 60 : body.travelMode === "BICYCLE" ? 120 + destinationIndex * 120 : 180}s`,
+      })),
+    ));
+  });
+  try {
+    // when
+    const result = await calculateWithProvider(input, googleRoutesProvider("test-key"), 625);
+    // then
+    assert.equal(result.routeLookup.elementCount, 8);
+    assert.deepEqual(result.birthCentreTravelTimes, [
+      { patientId: "p1", seconds: 120, travelMode: "BICYCLE" },
+      { patientId: "p2", seconds: 180, travelMode: "TRANSIT" },
+    ]);
+    assert.deepEqual(result.candidateTravelCosts.map((cost) => cost.meanSeconds), [60, 60]);
+    assert.deepEqual(result.assignments, [{ patientId: "p1", teamId: "team" }, { patientId: "p2", teamId: "team" }]);
+  } finally {
+    restore();
+  }
+});
+
 test("Google duration strings are parsed safely", () => {
   assert.equal(parseDurationSeconds("60s"), 60);
   assert.equal(parseDurationSeconds("1.5s"), 1.5);
@@ -219,4 +261,28 @@ test("Google duration strings are parsed safely", () => {
   assert.equal(parseDurationSeconds("invalid"), null);
   assert.equal(parseDurationSeconds("1s2"), null);
   assert.equal(parseDurationSeconds("-1s"), null);
+});
+
+test("an unavailable birth-centre route is shown as unavailable without blocking assignment", async () => {
+  // given
+  const input = request(
+    [{ id: "team", minPatients: 0, maxPatients: 1, members: [{ id: "member", location: { address: "Member home" } }] }],
+    [{ id: "patient", location: { address: "Patient home" }, parity: "primiparous", eligiblePec100: false }],
+  );
+  input.settings.birthCentre = { placeId: "centre-place" };
+  const restore = mockFetch(async () => Response.json([
+    { originIndex: 0, destinationIndex: 0, duration: "60s", condition: "ROUTE_EXISTS" },
+    { originIndex: 1, destinationIndex: 0, condition: "ROUTE_NOT_FOUND" },
+  ]));
+  try {
+    // when
+    const result = await calculateWithProvider(input, googleRoutesProvider("test-key"), 625);
+    // then
+    assert.equal(result.resultStatus, "optimal");
+    assert.deepEqual(result.birthCentreTravelTimes, [{ patientId: "patient", seconds: null }]);
+    assert.deepEqual(result.unresolvedRoutes, []);
+    assert.deepEqual(result.assignments, [{ patientId: "patient", teamId: "team" }]);
+  } finally {
+    restore();
+  }
 });

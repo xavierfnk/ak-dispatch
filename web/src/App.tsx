@@ -9,7 +9,7 @@ import { parseBackup } from "./backup";
 import { confirmAction } from "./confirm";
 import { getGoogleApiKey } from "./apiKey";
 import { calculatePlan } from "./dispatch/calculate";
-import type { CalculateRequest, Capacity, Cohort, CohortTeamOverride, LocationFields, Member, Patient, RunRecord, Team } from "./types";
+import type { AppSettings, CalculateRequest, Capacity, Cohort, CohortTeamOverride, LocationFields, Member, Patient, RunRecord, Team } from "./types";
 
 const newId = () => crypto.randomUUID();
 const newToken = (prefix: string) => `${prefix}_${crypto.randomUUID()}`;
@@ -101,10 +101,11 @@ function locationInput(value: LocationFields, subject: string): CalculateRequest
   return { address };
 }
 
-function routeInputKey(cohort: Cohort, teams: Team[]) {
+function routeInputKey(cohort: Cohort, teams: Team[], birthCentre?: LocationFields) {
   return JSON.stringify({
     cohort: { ...cohort, patients: cohort.patients.map(({ selectedAddress: _label, ...patient }) => patient) },
     teams: teams.map(({ members, ...team }) => ({ ...team, members: members.map(({ selectedAddress: _label, ...member }) => member) })),
+    ...(birthCentre?.placeId || birthCentre?.address?.trim() ? { birthCentre: locationInput(birthCentre, "la maison de naissance") } : {}),
   });
 }
 
@@ -268,6 +269,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
+  const [settings, setSettings] = useState<AppSettings>(emptySettings);
+  const [settingsSaveError, setSettingsSaveError] = useState<string | null>(null);
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
   const [runs, setRuns] = useState<RunRecord[]>([]);
   const [selectedCohortId, setSelectedCohortId] = useState("");
@@ -318,6 +321,7 @@ export default function App() {
         }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
         if (mounted) {
           setTeams(migrated.teams);
+          setSettings(savedSettings && !Object.prototype.hasOwnProperty.call(savedSettings, "profile") ? savedSettings : emptySettings);
           setCohorts(orderedCohorts);
           setRuns(orderedRuns);
           setSelectedCohortId("");
@@ -343,7 +347,7 @@ export default function App() {
     () => runs.filter((run) => run.cohortId === selectedCohortId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [runs, selectedCohortId],
   );
-  const inputKey = selectedCohort ? routeInputKey(selectedCohort, selectedCohortTeams) : "";
+  const inputKey = selectedCohort ? routeInputKey(selectedCohort, selectedCohortTeams, settings.birthCentre) : "";
   const staleRun = Boolean(activeRun && activeRun.inputKey !== inputKey);
   const monthCohorts = cohorts.filter((cohort) => cohort.expectedDeliveryMonth === selectedMonth).sort((a, b) => a.expectedDeliveryHalf - b.expectedDeliveryHalf);
 
@@ -383,12 +387,19 @@ export default function App() {
       .catch(() => setTeamSaveError({ teamId: next.id, message: "La modification n’a pas pu être enregistrée. Vérifiez l’espace disponible. Modifiez à nouveau le champ pour réessayer." }));
   }
 
+  function saveBirthCentre(patch: Partial<LocationFields>) {
+    const next = { ...settings, birthCentre: { ...settings.birthCentre, ...patch } };
+    setSettings(next);
+    void db.settings.put(next)
+      .then(() => setSettingsSaveError(null))
+      .catch(() => setSettingsSaveError("L’adresse n’a pas pu être enregistrée. Modifiez à nouveau le champ pour réessayer."));
+  }
+
   async function loadDemo() {
     const demo = syntheticDemo();
-    await db.transaction("rw", db.teams, db.cohorts, db.settings, async () => {
+    await db.transaction("rw", db.teams, db.cohorts, async () => {
       await db.teams.bulkAdd(demo.teams);
       await db.cohorts.add(demo.cohort);
-      await db.settings.put(demo.settings);
     });
     setTeams(demo.teams);
     setCohorts([demo.cohort]);
@@ -589,7 +600,11 @@ export default function App() {
           patients,
         },
         teams: requestTeams,
-        settings: { weights: FIXED_WEIGHTS, referenceTravelTimeMinutes: 30 },
+        settings: {
+          weights: FIXED_WEIGHTS, referenceTravelTimeMinutes: 30,
+          ...(settings.birthCentre?.placeId || settings.birthCentre?.address?.trim()
+            ? { birthCentre: locationInput(settings.birthCentre, "la maison de naissance") } : {}),
+        },
       };
 
       const result = await calculatePlan(body, getGoogleApiKey());
@@ -598,7 +613,7 @@ export default function App() {
         cohortId: selectedCohort.id,
         cohortRevision: selectedCohort.revision,
         createdAt: new Date().toISOString(),
-        inputKey: routeInputKey(selectedCohort, selectedCohortTeams),
+        inputKey: routeInputKey(selectedCohort, selectedCohortTeams, settings.birthCentre),
         patientNames,
         patientParities,
         patientPEC100,
@@ -701,8 +716,10 @@ export default function App() {
           }
         }
       });
-      const [savedTeams, savedCohorts, savedRuns] = await Promise.all([db.teams.toArray(), db.cohorts.toArray(), db.runs.toArray()]);
+      const [savedTeams, savedCohorts, savedRuns, savedSettings] = await Promise.all([db.teams.toArray(), db.cohorts.toArray(), db.runs.toArray(), db.settings.get("default")]);
       setTeams(savedTeams);
+      setSettings(savedSettings ?? emptySettings);
+      setSettingsSaveError(null);
       setCohorts(savedCohorts);
       setRuns((current) => [...savedRuns, ...(mode === "merge" ? current.filter((run) => run.result.routeLookup.provider === "Google Routes API") : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
       setSelectedCohortId("");
@@ -724,6 +741,8 @@ export default function App() {
       await db.settings.put(emptySettings);
     });
     setTeams([]);
+    setSettings(emptySettings);
+    setSettingsSaveError(null);
     setCohorts([]);
     setRuns([]);
     setSelectedCohortId("");
@@ -836,7 +855,7 @@ export default function App() {
               <span aria-hidden="true">›</span>
               <span aria-current="page">Configuration</span>
             </nav>
-            <section className="configuration-section" aria-labelledby="teams-heading">
+            <section className="configuration-section" aria-label="Configuration générale">
             <div className="page-heading">
               <div><span className="eyebrow">CONFIGURATION GÉNÉRALE</span><h1 id="teams-heading">Équipes et capacités</h1><p>Les modifications sont enregistrées automatiquement. Ces valeurs s’appliquent par défaut à toutes les cohortes. Vous pouvez les modifier pour chaque cohorte.</p></div>
               <button className="button button-secondary" disabled={importing} onClick={() => runStorageAction(addTeam)}>＋ Ajouter une équipe</button>
@@ -869,6 +888,14 @@ export default function App() {
                   </article>
               ))}
             </div>
+            <section className="panel" aria-labelledby="birth-centre-heading">
+              <div className="panel-heading"><h2 id="birth-centre-heading">Maison de naissance</h2></div>
+              <p className="section-hint">Adresse facultative, enregistrée automatiquement sur cet appareil. Le trajet vers chaque patiente est calculé à vélo et en transports en commun ; le plus rapide est affiché à titre indicatif, sans effet sur la répartition. Laissez le champ vide pour ne pas calculer ces trajets.</p>
+              {settingsSaveError && <div className="message message-error" role="alert">{settingsSaveError}</div>}
+              <div inert={importing}>
+                <LocationEditor idPrefix="birth-centre-location" addressLabel="Adresse de la maison de naissance" value={settings.birthCentre ?? {}} onChange={saveBirthCentre} />
+              </div>
+            </section>
             </section>
             <section className="configuration-section technical-settings" aria-labelledby="technical-settings-heading">
               <div className="panel-heading"><h2 id="technical-settings-heading">Configuration technique</h2></div>
@@ -1012,6 +1039,7 @@ export default function App() {
                             {assignments.map((assignment) => {
                               const explanation = activeRun.result.assignmentExplanations?.find((item) => item.patientId === assignment.patientId && item.teamId === assignment.teamId);
                               const travelCost = activeRun.result.candidateTravelCosts.find((item) => item.patientId === assignment.patientId && item.teamId === assignment.teamId);
+                              const birthCentreTravel = activeRun.result.birthCentreTravelTimes?.find((item) => item.patientId === assignment.patientId);
                               const travelByMember = new Map((travelCost?.memberSeconds ?? []).map((item) => [item.memberId, item]));
                               const memberIds = activeRun.teamMemberIds?.[assignment.teamId] ?? [...new Set([
                                 ...travelByMember.keys(),
@@ -1035,6 +1063,7 @@ export default function App() {
                                         <div><dt>Parité</dt><dd>{parityLabel(activeRun.patientParities?.[assignment.patientId])}</dd></div>
                                         <div><dt>Éligible PEC 100 %</dt><dd>{activeRun.patientPEC100 ? (activeRun.patientPEC100[assignment.patientId] ? "Oui" : "Non") : "—"}</dd></div>
                                         <div><dt>Temps moyen de trajet</dt><dd>{explanation ? minutes(explanation.meanTravelSeconds) : "—"}</dd></div>
+                                        {birthCentreTravel && <div><dt>Maison de naissance → domicile</dt><dd>{birthCentreTravel.seconds === null ? "Non disponible" : <>{minutes(birthCentreTravel.seconds)}{birthCentreTravel.travelMode ? ` · ${travelModeLabel(birthCentreTravel.travelMode)}` : ""}</>}</dd></div>}
                                         <div className="patient-travel-detail">
                                           <dt>Temps de trajet par sage-femme</dt>
                                           <dd>{memberIds.length === 0 ? "Aucun temps de trajet disponible" : (
@@ -1145,10 +1174,11 @@ interface LocationEditorProps {
   idPrefix: string;
   value: LocationFields;
   compact?: boolean;
+  addressLabel?: string;
   onChange: (patch: Partial<LocationFields>) => void;
 }
 
-function LocationEditor({ idPrefix, value, compact = false, onChange }: LocationEditorProps) {
+function LocationEditor({ idPrefix, value, compact = false, addressLabel, onChange }: LocationEditorProps) {
   const address = value.address ?? "";
   const placeId = value.placeId ?? "";
   const selectedAddress = value.selectedAddress ?? "";
@@ -1156,7 +1186,7 @@ function LocationEditor({ idPrefix, value, compact = false, onChange }: Location
   return (
     <div className={`location-editor ${compact ? "location-editor-compact" : ""}`}>
       <div className="location-entry">
-        <label className="sr-only" htmlFor={`${idPrefix}-address`}>Adresse</label>
+        <label className={addressLabel ? "field-label" : "sr-only"} htmlFor={`${idPrefix}-address`}>{addressLabel ?? "Adresse"}</label>
         <input
           id={`${idPrefix}-address`}
           type="text"

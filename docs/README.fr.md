@@ -9,8 +9,9 @@ L’application utilise React et TypeScript. Elle s’exécute entièrement dans
 ## Fonctionnement
 
 - Configurez les équipes, leurs membres et lieux, ainsi que les capacités minimale et maximale de chaque équipe.
+- Vous pouvez aussi saisir l’adresse de la maison de naissance dans Configuration. Les détails du résultat de chaque patiente affichent une seule fois le trajet le plus rapide à vélo ou en transports en commun depuis la maison de naissance vers son domicile. Ce temps est indicatif et n’influence pas la répartition ; un trajet indisponible ne bloque pas les affectations. Ces trajets ajoutent deux éléments de matrice Google par patiente à la limite de calcul et à l’utilisation de l’API.
 - Divisez un mois en cohortes. Saisissez les lieux, la parité et l’éligibilité PEC 100 % des patientes. Si vous confirmez le remplacement d’un découpage, l’application supprime les cohortes existantes et leur historique.
-- Lorsque vous lancez un calcul, l’application transmet les lieux des patientes et des membres d’équipe à l’API Google Routes. Elle compare les temps de trajet à vélo et en transports en commun. Elle ne transmet pas les noms, la parité, les capacités ou les affectations à Google.
+- Lorsque vous lancez un calcul, l’application transmet les lieux des patientes et des membres d’équipe, ainsi que celui de la maison de naissance si configuré, à l’API Google Routes. Elle compare les temps de trajet à vélo et en transports en commun. Elle ne transmet pas les noms, la parité, les capacités ou les affectations à Google.
 - L’optimiseur répartit les patientes éligibles PEC 100 % entre les équipes actives. L’écart entre les équipes est au maximum d’une patiente. Il respecte les capacités et prend en compte les trajets et la parité. Les changements manuels respectent aussi ces contraintes.
 - L’application conserve les équipes, les cohortes et les données saisies dans IndexedDB du navigateur. Vous pouvez les exporter en JSON ou les supprimer dans l’application. La clé API Google est conservée dans le stockage local du navigateur. Elle n’est pas incluse dans les exports.
 
