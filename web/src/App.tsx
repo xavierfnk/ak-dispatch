@@ -3,10 +3,10 @@ import { db, emptySettings } from "./db";
 import { GoogleApiKeySettings } from "./GoogleApiKeySettings";
 import { type CalculateResponse } from "./response";
 import { syntheticDemo } from "./sample";
-import { splitMonth } from "./periods";
+import { cohortPeriod, repartitionMonth, splitMonth } from "./periods";
 import { movePreservesPEC } from "./pec";
-import { parseBackup } from "./backup";
-import { confirmAction } from "./confirm";
+import { cohortImportConflicts, parseBackup, resolveCohortImport } from "./backup";
+import { chooseAction, confirmAction } from "./confirm";
 import { getGoogleApiKey } from "./apiKey";
 import { calculatePlan } from "./dispatch/calculate";
 import type { AppSettings, CalculateRequest, Capacity, Cohort, CohortTeamOverride, LocationFields, Member, Patient, RunRecord, Team } from "./types";
@@ -26,10 +26,8 @@ function monthLabel(value: string) {
 }
 
 function cohortPeriodLabel(cohort: Cohort) {
-  const { expectedDeliveryMonth: month, expectedDeliveryHalf: half } = cohort;
-  const [year, monthNumber] = month.split("-").map(Number);
-  const lastDay = new Date(year, monthNumber, 0).getDate();
-  return `${monthLabel(month)} · ${cohort.periodStart ?? (half === 1 ? 1 : 15)}–${cohort.periodEnd ?? (half === 1 ? 14 : lastDay)}`;
+  const { start, end } = cohortPeriod(cohort);
+  return `${monthLabel(cohort.expectedDeliveryMonth)} · ${start}–${end}`;
 }
 
 type StoredPatient = Omit<Patient, "parity"> & { parity: string };
@@ -414,12 +412,9 @@ export default function App() {
   async function splitSelectedMonth() {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(selectedMonth) || !Number.isInteger(cohortCount) || cohortCount < 1 || cohortCount > 4) return;
     const patientCount = monthCohorts.reduce((sum, cohort) => sum + cohort.patients.length, 0);
-    if (monthCohorts.length > 0 && !(await confirmAction(`Remplacer les cohortes de ${monthLabel(selectedMonth)} (${monthCohorts.length} ${monthCohorts.length === 1 ? "cohorte" : "cohortes"}, ${patientCount} ${patientCount === 1 ? "patiente" : "patientes"}) ? Les patientes, configurations et propositions enregistrées seront définitivement supprimées.`))) return;
+    if (monthCohorts.length > 0 && !(await confirmAction(`Modifier le découpage de ${monthLabel(selectedMonth)} (${patientCount} ${patientCount === 1 ? "patiente" : "patientes"}) ? Toutes les fiches patientes seront conservées, dans l’ordre des cohortes. Les patientes des cohortes supprimées rejoindront la dernière cohorte. Les réglages d’équipe des premières cohortes seront conservés ; ceux des cohortes supprimées ne seront pas repris. Les propositions enregistrées seront supprimées et devront être recalculées.`))) return;
     const oldIds = monthCohorts.map((cohort) => cohort.id);
-    const newCohorts: Cohort[] = splitMonth(selectedMonth, cohortCount).map((period, index) => ({
-      id: newId(), expectedDeliveryMonth: selectedMonth, expectedDeliveryHalf: (index + 1) as Cohort["expectedDeliveryHalf"],
-      periodStart: period.start, periodEnd: period.end, revision: 1, patients: [],
-    }));
+    const newCohorts = repartitionMonth(selectedMonth, cohortCount, monthCohorts, newId);
     await db.transaction("rw", db.cohorts, db.runs, async () => {
       await db.cohorts.bulkDelete(oldIds);
       if (oldIds.length) await db.runs.where("cohortId").anyOf(oldIds).delete();
@@ -706,9 +701,31 @@ export default function App() {
         return;
       }
       if (mode === "replace" && !(await confirmAction("Remplacer toutes les équipes, cohortes et propositions par les données du fichier ? Les données actuelles seront définitivement supprimées. La clé Google Maps restera dans ce navigateur."))) return;
+      let removedCohortIds: string[] = [];
+      if (mode === "merge") {
+        const existing = await db.cohorts.toArray();
+        const choices = new Map<string, "local" | "file">();
+        for (const month of cohortImportConflicts(existing, data.cohorts)) {
+          const describe = (items: Cohort[]) => items.filter((item) => item.expectedDeliveryMonth === month)
+            .map((item) => `${cohortPeriodLabel(item)} (${item.patients.length} patiente(s))`).join(" ; ");
+          const choice = await chooseAction(`Conflit pour ${monthLabel(month)} : les périodes se chevauchent.\nSur cet appareil : ${describe(existing)}.\nDans le fichier : ${describe(data.cohorts)}.\nQuel ensemble de cohortes conserver pour ce mois ? Les cohortes, patientes, réglages et propositions de l’autre ensemble ne seront pas conservés. Annuler arrête tout l’import sans modifier les données.`, [
+            { value: "local", label: "Conserver les cohortes locales" },
+            { value: "file", label: "Utiliser les cohortes du fichier" },
+          ]);
+          if (choice !== "local" && choice !== "file") return;
+          choices.set(month, choice);
+        }
+        const resolved = resolveCohortImport(data, existing, choices);
+        data = resolved.data;
+        removedCohortIds = resolved.removedCohortIds;
+      }
       await db.transaction("rw", db.teams, db.cohorts, db.settings, db.runs, async () => {
         if (mode === "replace") {
           await Promise.all([db.teams.clear(), db.cohorts.clear(), db.settings.clear(), db.runs.clear()]);
+        }
+        if (removedCohortIds.length) {
+          await db.cohorts.bulkDelete(removedCohortIds);
+          await db.runs.where("cohortId").anyOf(removedCohortIds).delete();
         }
         for (const [table, records] of [[db.teams, data.teams], [db.cohorts, data.cohorts], [db.settings, data.settings], [db.runs, data.runs]] as const) {
           for (const record of records) {
@@ -721,12 +738,12 @@ export default function App() {
       setSettings(savedSettings ?? emptySettings);
       setSettingsSaveError(null);
       setCohorts(savedCohorts);
-      setRuns((current) => [...savedRuns, ...(mode === "merge" ? current.filter((run) => run.result.routeLookup.provider === "Google Routes API") : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      setRuns((current) => [...savedRuns, ...(mode === "merge" ? current.filter((run) => run.result.routeLookup.provider === "Google Routes API" && !removedCohortIds.includes(run.cohortId)) : [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
       setSelectedCohortId("");
       setSelectedMonth("");
       setActiveRunId("");
       setTeamSaveError(null);
-      setNotice(mode === "merge" ? "Données importées. Les éléments existants ayant le même identifiant ont été conservés." : "Données remplacées par le contenu du fichier.");
+      setNotice(mode === "merge" ? "Données importées. Les choix de cohortes ont été appliqués ; les autres éléments existants ayant le même identifiant ont été conservés." : "Données remplacées par le contenu du fichier.");
     } catch {
       setError("L’import n’a pas abouti. Réessayez.");
     } finally {
@@ -817,11 +834,11 @@ export default function App() {
                   </button>
                 ))}
                 {monthCohorts.length > 0 && <details className="split-settings"><summary>Modifier le découpage</summary>
-                  <p className="message message-warning">Ce mois contient {monthCohorts.length} {monthCohorts.length === 1 ? "cohorte" : "cohortes"} et {monthCohorts.reduce((sum, cohort) => sum + cohort.patients.length, 0)} patiente(s). Le remplacement supprimera définitivement les patientes, configurations et propositions enregistrées.</p>
+                  <p className="message message-warning">Toutes les fiches patientes seront conservées dans l’ordre des cohortes. Les patientes des cohortes supprimées rejoindront la dernière cohorte. Vérifiez leur répartition et les réglages d’équipe après le changement. Les réglages des cohortes supprimées ne seront pas repris et les propositions enregistrées seront supprimées.</p>
                   <p className="section-hint">Nouveau découpage : {splitMonth(selectedMonth, cohortCount).map((period) => `${period.start}–${period.end}`).join(" · ")}</p>
                   <div className="calendar-create">
                     <label className="field-label">Nombre de cohortes<select value={cohortCount} onChange={(event) => setCohortCount(Number(event.target.value))}>{[1, 2, 3, 4].map((count) => <option value={count} key={count}>{count}</option>)}</select></label>
-                    <button className="button button-secondary" disabled={running} onClick={() => runStorageAction(splitSelectedMonth)}>Remplacer les cohortes</button>
+                    <button className="button button-secondary" disabled={running} onClick={() => runStorageAction(splitSelectedMonth)}>Modifier le découpage</button>
                   </div>
                 </details>}
                 {monthCohorts.length === 0 && <>
@@ -924,7 +941,7 @@ export default function App() {
                       <option value="replace">Remplacer toutes les données</option>
                     </select>
                   </label>
-                  <p className="section-hint">La fusion conserve les éléments existants qui ont le même identifiant que ceux du fichier. Le remplacement supprime toutes les données actuelles avant l’import.</p>
+                  <p className="section-hint">En cas de périodes qui se chevauchent, la fusion vous demande quelles cohortes conserver pour chaque mois. Les autres éléments existants de même identifiant sont conservés. Le remplacement supprime toutes les données actuelles avant l’import.</p>
                   <div className="api-key-actions">
                     <button className="button button-quiet" type="button" onClick={() => importDialog.current?.close()}>Annuler</button>
                     <button className="button button-primary" type="submit">Importer</button>

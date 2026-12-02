@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { calculateResponseSchema } from "./response.ts";
+import type { Cohort } from "./types.ts";
+import { cohortPeriod, cohortsOverlap } from "./periods.ts";
 
 const id = z.string().min(1);
 const capacity = z.number().finite().nullable();
@@ -36,5 +38,28 @@ export function parseBackup(text: string) {
   }
   const cohortIds = new Set(data.cohorts.map((item) => item.id));
   if (data.runs.some((item) => !cohortIds.has(item.cohortId))) throw new Error("Missing cohort");
+  for (const [index, item] of data.cohorts.entries()) {
+    const period = cohortPeriod(item);
+    const [year, month] = item.expectedDeliveryMonth.split("-").map(Number);
+    if ((item.periodStart === undefined) !== (item.periodEnd === undefined)
+      || period.start > period.end || period.end > new Date(year, month, 0).getDate()) throw new Error("Invalid cohort period");
+    if (data.cohorts.slice(index + 1).some((other) => cohortsOverlap(item, other))) throw new Error("Overlapping cohorts in backup");
+  }
   return data;
+}
+
+export function cohortImportConflicts(existing: Cohort[], incoming: Cohort[]): string[] {
+  return [...new Set(incoming.filter((item) => existing.some((local) => cohortsOverlap(item, local)
+    && (item.id !== local.id || cohortPeriod(item).start !== cohortPeriod(local).start || cohortPeriod(item).end !== cohortPeriod(local).end)))
+    .map((item) => item.expectedDeliveryMonth))].sort();
+}
+
+export function resolveCohortImport(data: ReturnType<typeof parseBackup>, existing: Cohort[], choices: Map<string, "local" | "file">) {
+  const conflicts = cohortImportConflicts(existing, data.cohorts);
+  if (conflicts.some((month) => !choices.has(month))) throw new Error("Unresolved cohort conflict");
+  const removedCohortIds = existing.filter((item) => conflicts.includes(item.expectedDeliveryMonth)
+    && choices.get(item.expectedDeliveryMonth) === "file").map((item) => item.id);
+  const cohorts = data.cohorts.filter((item) => !conflicts.includes(item.expectedDeliveryMonth) || choices.get(item.expectedDeliveryMonth) === "file");
+  const importedIds = new Set(cohorts.map((item) => item.id));
+  return { data: { ...data, cohorts, runs: data.runs.filter((run) => importedIds.has(run.cohortId)) }, removedCohortIds };
 }
