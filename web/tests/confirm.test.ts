@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { confirmAction } from "../src/confirm.ts";
+import { chooseAction, confirmAction } from "../src/confirm.ts";
 
 test("confirmation only approves an explicit confirm response", async () => {
   class Element {
@@ -27,6 +27,14 @@ test("confirmation only approves an explicit confirm response", async () => {
       assert.equal(dialog.children[0].children[0].textContent, "Attention");
       dialog.close(response);
       assert.equal(await answer, expected);
+      assert.equal(dialog.removed, true);
+    }
+    for (const response of ["local", "file", "cancel", "", "unexpected"]) {
+      const answer = chooseAction("Choisir les cohortes", [{ value: "local", label: "Locales" }, { value: "file", label: "Fichier" }]);
+      const dialog = body.children.at(-1)!;
+      assert.deepEqual(dialog.children[0].children[1].children.map((button) => button.textContent), ["Annuler", "Locales", "Fichier"]);
+      dialog.close(response);
+      assert.equal(await answer, response === "local" || response === "file" ? response : null);
       assert.equal(dialog.removed, true);
     }
   } finally {

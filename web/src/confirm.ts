@@ -1,4 +1,8 @@
-export function confirmAction(message: string): Promise<boolean> {
+export async function confirmAction(message: string): Promise<boolean> {
+  return await chooseAction(message, [{ value: "confirm", label: "Confirmer" }]) === "confirm";
+}
+
+export function chooseAction(message: string, choices: Array<{ value: string; label: string }>): Promise<string | null> {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "import-dialog";
@@ -15,17 +19,20 @@ export function confirmAction(message: string): Promise<boolean> {
     cancel.value = "cancel";
     cancel.textContent = "Annuler";
     cancel.autofocus = true;
-    const confirm = document.createElement("button");
-    confirm.className = "button button-primary";
-    confirm.value = "confirm";
-    confirm.textContent = "Confirmer";
-    actions.append(cancel, confirm);
+    actions.append(cancel);
+    for (const choice of choices) {
+      const button = document.createElement("button");
+      button.className = "button button-primary";
+      button.value = choice.value;
+      button.textContent = choice.label;
+      actions.append(button);
+    }
     form.append(text, actions);
     dialog.append(form);
     dialog.addEventListener("close", () => {
-      const confirmed = dialog.returnValue === "confirm";
+      const answer = choices.some((choice) => choice.value === dialog.returnValue) ? dialog.returnValue : null;
       dialog.remove();
-      resolve(confirmed);
+      resolve(answer);
     }, { once: true });
     document.body.append(dialog);
     dialog.showModal();

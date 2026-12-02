@@ -130,6 +130,7 @@ input::placeholder { color: #526b5d; }
 .api-key-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .import-dialog { width: min(500px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); box-shadow: var(--shadow); }
 .import-dialog::backdrop { background: rgba(28, 48, 41, .5); }
+#confirmation-message { white-space: pre-line; }
 .import-dialog form { display: flex; flex-direction: column; gap: 16px; }
 .import-dialog .panel-heading, .import-dialog .section-hint { margin: 0; }
 .import-dialog input[type="file"] { height: auto; padding: 8px; }
