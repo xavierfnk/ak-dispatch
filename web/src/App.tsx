@@ -507,7 +507,7 @@ export default function App() {
   function addPatient() {
     if (!selectedCohort) return;
     const patient: Patient = {
-      id: newId(), name: "Nouvelle patiente", address: "", placeId: "", parity: "", eligiblePec100: false,
+      id: newId(), name: "", address: "", placeId: "", parity: "", eligiblePec100: false,
     };
     saveCohort({ ...selectedCohort, patients: [...selectedCohort.patients, patient] });
   }
@@ -973,7 +973,7 @@ export default function App() {
                   <tbody role="rowgroup">
                     {selectedCohort.patients.map((patient) => (
                       <tr role="row" key={patient.id}>
-                        <td role="cell" data-label="Nom"><label className="sr-only" htmlFor={`patient-name-${patient.id}`}>Nom de la patiente</label><input id={`patient-name-${patient.id}`} value={patient.name} onChange={(event) => updatePatient(patient.id, { name: event.target.value })} /></td>
+                        <td role="cell" data-label="Nom"><label className="sr-only" htmlFor={`patient-name-${patient.id}`}>Nom de la patiente</label><input id={`patient-name-${patient.id}`} placeholder="Nouvelle patiente" value={patient.name} onChange={(event) => updatePatient(patient.id, { name: event.target.value })} /></td>
                         <td role="cell" data-label="Parité"><label className="sr-only" htmlFor={`patient-parity-${patient.id}`}>Parité</label><select id={`patient-parity-${patient.id}`} value={patient.parity} onChange={(event) => updatePatient(patient.id, { parity: event.target.value as Patient["parity"] })}><option value="">Choisir…</option><option value="primiparous">Primipare</option><option value="multiparous">Multipare</option></select></td>
                         <td role="cell" data-label="Éligible PEC 100 %"><input type="checkbox" aria-label={`Éligible PEC 100 % : ${label(patient.name)}`} checked={Boolean(patient.eligiblePec100)} onChange={(event) => updatePatient(patient.id, { eligiblePec100: event.target.checked })} /></td>
                         <td role="cell" data-label="Adresse" className="location-cell"><LocationEditor idPrefix={`patient-location-${patient.id}`} value={patient} onChange={(patch) => updatePatient(patient.id, patch)} /></td>
