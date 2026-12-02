@@ -855,15 +855,7 @@ export default function App() {
               <span aria-hidden="true">›</span>
               <span aria-current="page">Configuration</span>
             </nav>
-            <section className="panel" aria-labelledby="birth-centre-heading">
-              <div className="panel-heading"><h2 id="birth-centre-heading">Maison de naissance</h2></div>
-              <p className="section-hint">Adresse facultative, enregistrée automatiquement sur cet appareil. Le trajet vers chaque patiente est calculé à vélo et en transports en commun ; le plus rapide est affiché à titre indicatif, sans effet sur la répartition. Laissez le champ vide pour ne pas calculer ces trajets.</p>
-              {settingsSaveError && <div className="message message-error" role="alert">{settingsSaveError}</div>}
-              <div inert={importing}>
-                <LocationEditor idPrefix="birth-centre-location" addressLabel="Adresse de la maison de naissance" value={settings.birthCentre ?? {}} onChange={saveBirthCentre} />
-              </div>
-            </section>
-            <section className="configuration-section" aria-labelledby="teams-heading">
+            <section className="configuration-section" aria-label="Configuration générale">
             <div className="page-heading">
               <div><span className="eyebrow">CONFIGURATION GÉNÉRALE</span><h1 id="teams-heading">Équipes et capacités</h1><p>Les modifications sont enregistrées automatiquement. Ces valeurs s’appliquent par défaut à toutes les cohortes. Vous pouvez les modifier pour chaque cohorte.</p></div>
               <button className="button button-secondary" disabled={importing} onClick={() => runStorageAction(addTeam)}>＋ Ajouter une équipe</button>
@@ -896,6 +888,14 @@ export default function App() {
                   </article>
               ))}
             </div>
+            <section className="panel" aria-labelledby="birth-centre-heading">
+              <div className="panel-heading"><h2 id="birth-centre-heading">Maison de naissance</h2></div>
+              <p className="section-hint">Adresse facultative, enregistrée automatiquement sur cet appareil. Le trajet vers chaque patiente est calculé à vélo et en transports en commun ; le plus rapide est affiché à titre indicatif, sans effet sur la répartition. Laissez le champ vide pour ne pas calculer ces trajets.</p>
+              {settingsSaveError && <div className="message message-error" role="alert">{settingsSaveError}</div>}
+              <div inert={importing}>
+                <LocationEditor idPrefix="birth-centre-location" addressLabel="Adresse de la maison de naissance" value={settings.birthCentre ?? {}} onChange={saveBirthCentre} />
+              </div>
+            </section>
             </section>
             <section className="configuration-section technical-settings" aria-labelledby="technical-settings-heading">
               <div className="panel-heading"><h2 id="technical-settings-heading">Configuration technique</h2></div>
