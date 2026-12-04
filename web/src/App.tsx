@@ -871,7 +871,6 @@ export default function App() {
                 <button className="button button-quiet" onClick={() => runStorageAction(loadDemo)}>Charger l’exemple</button>
               </div>
             )}
-            {(cohorts.length > 0 || teams.length > 0) && <div className="calendar-data-actions"><button className="text-button danger-text" onClick={() => runStorageAction(clearAllData)}>Tout supprimer</button></div>}
           </section>
         )}
 
@@ -932,6 +931,7 @@ export default function App() {
               <div className="api-key-actions">
                 <button className="button button-secondary" disabled={importing || running} onClick={() => runStorageAction(exportData)}>Exporter les données</button>
                 <button className="button button-secondary" disabled={importing || running} onClick={() => importDialog.current?.showModal()}>Importer les données</button>
+                {(cohorts.length > 0 || teams.length > 0) && <button className="button button-danger" disabled={importing || running} onClick={() => runStorageAction(clearAllData)}>Tout supprimer</button>}
               </div>
               <dialog ref={importDialog} className="import-dialog" aria-labelledby="import-heading" onClose={() => { setImportMode("merge"); importDialog.current?.querySelector("form")?.reset(); }}>
                 <form onSubmit={(event) => {
@@ -1191,7 +1191,7 @@ export default function App() {
             </div>
           </div>
         )}
-        <footer className="footer"><span>Maisons de naissance · Répartition des patientes</span><span>Propositions à relire en équipe</span></footer>
+        <footer className="footer"><span>Maisons de naissance · Répartition des patientes</span></footer>
       </main>
     </div>
   );
