@@ -87,7 +87,6 @@ input::placeholder { color: #526b5d; }
 .patient-table input[type="checkbox"] { width: auto; height: auto; }
 .calendar-create, .calendar-demo, .cohort-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #edf1ee; }
 .calendar-demo { color: var(--muted); font-size: 12px; }
-.calendar-data-actions { margin-top: 20px; text-align: right; }
 .cohort-actions { padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px; background: white; }
 .cohort-actions p { margin: 0; color: var(--muted); font-size: 12px; }
 .history-select { max-width: 360px; }
@@ -105,6 +104,8 @@ input::placeholder { color: #526b5d; }
 .button-primary:hover:not(:disabled) { background: var(--green-dark); }
 .button-secondary { border-color: var(--sage); background: var(--green-pale); color: var(--green-dark); }
 .button-secondary:hover:not(:disabled), .button-small:hover:not(:disabled) { border-color: var(--teal); background: var(--line); }
+.button-danger { border-color: #f0d3d0; background: #fff5f4; color: #9a5d58; }
+.button-danger:hover:not(:disabled) { border-color: #d9a8a2; background: #ffeceb; }
 .button-small { min-height: 33px; padding: 0 11px; border-color: var(--line); background: white; color: var(--green-dark); font-size: 12px; }
 .button-quiet { min-height: 34px; padding: 0 11px; border-color: var(--line); background: white; color: var(--muted); font-size: 12px; }
 .text-button { padding: 0; border: 0; background: none; color: var(--plum); font-size: 12px; font-weight: 700; }
