@@ -46,9 +46,12 @@ export function GoogleApiKeySettings({ configured, onChange }: GoogleApiKeySetti
 
   return (
     <section className="panel api-key-panel" aria-labelledby="google-api-key-heading">
-      <div className="panel-heading">
+      <div className="panel-heading panel-heading-wrap">
         <div><span className="eyebrow">CALCUL DES TRAJETS</span><h3 id="google-api-key-heading">Clé Google Maps</h3></div>
-        <span className={`status-pill ${configured ? "status-optimal" : "status-needs_review"}`}>{configured ? "Configurée" : "À configurer"}</span>
+        <div className="api-key-actions">
+          <a className="button button-quiet" href="https://github.com/xavierfnk/ak-dispatch/blob/main/docs/cle-api-google.md" target="_blank" rel="noreferrer">Comment générer une clé ?</a>
+          <span className={`status-pill ${configured ? "status-optimal" : "status-needs_review"}`}>{configured ? "Configurée" : "À configurer"}</span>
+        </div>
       </div>
       <p className="section-hint">Chaque utilisateur fournit sa propre clé et active l’API Routes. L’application envoie les lieux à Google uniquement lors du calcul des trajets.</p>
       <form className="api-key-form" onSubmit={(event) => void save(event)}>
