@@ -36,7 +36,7 @@ Sans Task, lancez `cd web && npm run dev`, `npm test` ou `npm run build`. Le cod
 
 ## Clé API Google Routes
 
-Chaque utilisateur fournit sa propre clé Google Maps Platform dans **Configuration**. Activez l’API Routes et restreignez la clé à cette API et à l’origine déployée (en-tête HTTP referrer). Définissez des quotas et des alertes de facturation. Le navigateur conserve la clé dans le stockage local ; elle n’est ni dans IndexedDB ni dans les exports. Ne placez pas de clé personnelle dans le code source ou dans un dépôt public.
+Chaque utilisateur fournit sa propre clé Google Maps Platform dans **Configuration**. Activez l’API Routes et restreignez la clé à cette API et à l’origine déployée (en-tête HTTP referrer). Définissez des quotas et des alertes de facturation. Le navigateur conserve la clé dans le stockage local ; elle n’est ni dans IndexedDB ni dans les exports. Ne placez pas de clé personnelle dans le code source ou dans un dépôt public. Voir le guide pas à pas : [Créer une clé API Google Maps](cle-api-google.md).
 
 ## Déploiement
 
