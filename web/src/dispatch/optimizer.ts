@@ -1,6 +1,14 @@
 import type { CalculateRequest } from "../types";
 import type { Weights } from "./types";
-import { parityTotals, summarize } from "./scoring.ts";
+import {
+  annualTargetShares,
+  deliveryMonth,
+  deliveryYear,
+  monthTeamConfig,
+  monthlyTeamCapacityCost,
+  pecBoundsForYear,
+  summarize,
+} from "./scoring.ts";
 import { contains } from "./utils.ts";
 
 const searchLimitMs = 2000;
@@ -20,14 +28,69 @@ interface ObjectiveBound {
 
 export function optimize(request: CalculateRequest, costs: number[][], weights: Weights): SearchResult {
   const started = performance.now();
-  const patients = request.cohort.patients;
+  const patients = request.patients;
   const teams = request.teams;
   const n = patients.length;
   const teamCount = teams.length;
 
+  if (n === 0) {
+    return { assignment: [], objective: 0, capacityObjective: 0, secondaryObjective: 0, status: "optimal" };
+  }
+
+  const months = [...new Set(patients.map((patient) => deliveryMonth(patient.expectedDeliveryDate)))].sort();
+  const years = [...new Set(patients.map((patient) => deliveryYear(patient.expectedDeliveryDate)))].sort();
+  const monthCount = months.length;
+  const yearCount = years.length;
+  const monthIndexByKey = new Map(months.map((month, index) => [month, index]));
+  const yearIndexByKey = new Map(years.map((year, index) => [year, index]));
+  const patientMonth = patients.map((patient) => monthIndexByKey.get(deliveryMonth(patient.expectedDeliveryDate))!);
+  const patientYear = patients.map((patient) => yearIndexByKey.get(deliveryYear(patient.expectedDeliveryDate))!);
+
+  const enabledM = Array.from({ length: teamCount }, () => new Array<boolean>(monthCount).fill(true));
+  const minM = Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0));
+  const maxM = Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0));
+  const existingM = Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0));
+  const remainingCapM = Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0));
+  let activeMonthCells = 0;
+
+  for (let t = 0; t < teamCount; t++) {
+    for (let m = 0; m < monthCount; m++) {
+      const month = months[m];
+      const config = monthTeamConfig(teams[t], month);
+      enabledM[t][m] = config.enabled;
+      minM[t][m] = config.minPatients;
+      maxM[t][m] = config.maxPatients;
+      existingM[t][m] = teams[t].existingMonthlyLoads?.[month] ?? 0;
+      remainingCapM[t][m] = config.enabled ? Math.max(0, config.maxPatients - existingM[t][m]) : 0;
+      if (config.enabled) activeMonthCells++;
+    }
+  }
+
+  const existingY = Array.from({ length: teamCount }, (_, t) =>
+    years.map((year) => teams[t].existingYearlyLoads?.[year]?.assignedCount ?? 0),
+  );
+  const existingPecY = Array.from({ length: teamCount }, (_, t) =>
+    years.map((year) => teams[t].existingYearlyLoads?.[year]?.pec100Count ?? 0),
+  );
+  const batchCountY = new Array<number>(yearCount).fill(0);
+  const batchPecY = new Array<number>(yearCount).fill(0);
+  for (let p = 0; p < n; p++) {
+    batchCountY[patientYear[p]]++;
+    if (patients[p].eligiblePec100) batchPecY[patientYear[p]]++;
+  }
+  const totalYearLoad = years.map((_, y) =>
+    batchCountY[y] + existingY.reduce((sum, teamCounts) => sum + teamCounts[y], 0),
+  );
+  const shares = annualTargetShares(teams);
+  const pecBounds = years.map((_, y) =>
+    pecBoundsForYear(existingPecY.map((teamCounts) => teamCounts[y]), batchPecY[y]),
+  );
+
   const options: number[][] = patients.map((patient, patientIndex) => {
+    const m = patientMonth[patientIndex];
     const eligible: number[] = [];
     teams.forEach((team, teamIndex) => {
+      if (!enabledM[teamIndex][m] || remainingCapM[teamIndex][m] <= 0) return;
       if (!patient.eligibleTeamIds?.length || contains(patient.eligibleTeamIds, team.id)) eligible.push(teamIndex);
     });
     eligible.sort((a, b) => {
@@ -43,25 +106,41 @@ export function optimize(request: CalculateRequest, costs: number[][], weights: 
     return patients[a].id < patients[b].id ? -1 : patients[a].id > patients[b].id ? 1 : 0;
   });
 
-  const remainingEligible = Array.from({ length: n + 1 }, () => new Array<number>(teamCount).fill(0));
-  const remainingPEC = Array.from({ length: n + 1 }, () => new Array<number>(teamCount).fill(0));
-  let pecTotal = 0;
+  const remainingInMonth = Array.from({ length: n + 1 }, () => new Array<number>(monthCount).fill(0));
+  const remainingEligibleM = Array.from({ length: n + 1 }, () =>
+    Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0)),
+  );
+  const remainingEligibleY = Array.from({ length: n + 1 }, () =>
+    Array.from({ length: teamCount }, () => new Array<number>(yearCount).fill(0)),
+  );
+  const remainingPecY = Array.from({ length: n + 1 }, () =>
+    Array.from({ length: teamCount }, () => new Array<number>(yearCount).fill(0)),
+  );
+
   for (let depth = n - 1; depth >= 0; depth--) {
-    remainingEligible[depth] = [...remainingEligible[depth + 1]];
-    remainingPEC[depth] = [...remainingPEC[depth + 1]];
-    const patient = patients[order[depth]];
-    if (patient.eligiblePec100) pecTotal++;
-    for (const teamIndex of options[order[depth]]) {
-      remainingEligible[depth][teamIndex]++;
-      if (patient.eligiblePec100) remainingPEC[depth][teamIndex]++;
+    remainingInMonth[depth] = [...remainingInMonth[depth + 1]];
+    for (let t = 0; t < teamCount; t++) {
+      remainingEligibleM[depth][t] = [...remainingEligibleM[depth + 1][t]];
+      remainingEligibleY[depth][t] = [...remainingEligibleY[depth + 1][t]];
+      remainingPecY[depth][t] = [...remainingPecY[depth + 1][t]];
+    }
+    const p = order[depth];
+    const m = patientMonth[p];
+    const y = patientYear[p];
+    remainingInMonth[depth][m]++;
+    const isPec = Boolean(patients[p].eligiblePec100);
+    for (const t of options[p]) {
+      remainingEligibleM[depth][t][m]++;
+      remainingEligibleY[depth][t][y]++;
+      if (isPec) remainingPecY[depth][t][y]++;
     }
   }
 
-  const loads = new Array<number>(teamCount).fill(0);
-  const pecLoads = new Array<number>(teamCount).fill(0);
-  const pecMin = teamCount > 0 ? Math.floor(pecTotal / teamCount) : 0;
-  const pecMax = teamCount > 0 ? Math.ceil(pecTotal / teamCount) : 0;
+  const newMonthLoads = Array.from({ length: teamCount }, () => new Array<number>(monthCount).fill(0));
+  const newYearLoads = Array.from({ length: teamCount }, () => new Array<number>(yearCount).fill(0));
+  const pecLoads = existingPecY.map((row) => [...row]);
   const assignment = new Array<number>(n).fill(0);
+
   let best: SearchResult = {
     assignment: [],
     objective: Infinity,
@@ -72,7 +151,77 @@ export function optimize(request: CalculateRequest, costs: number[][], weights: 
   let found = false;
   let timedOut = false;
   const deadline = started + searchLimitMs;
-  const { known, primiparous } = parityTotals(patients);
+
+  const canStillFit = (depth: number): boolean => {
+    for (let m = 0; m < monthCount; m++) {
+      let freeSlots = 0;
+      for (let t = 0; t < teamCount; t++) {
+        freeSlots += remainingCapM[t][m] - newMonthLoads[t][m];
+      }
+      if (freeSlots < remainingInMonth[depth][m]) return false;
+    }
+    for (let y = 0; y < yearCount; y++) {
+      for (let t = 0; t < teamCount; t++) {
+        const bound = pecBounds[y][t];
+        if (pecLoads[t][y] > bound.max || pecLoads[t][y] + remainingPecY[depth][t][y] < bound.min) return false;
+      }
+    }
+    return true;
+  };
+
+  const lowerBound = (depth: number, geographySeconds: number): ObjectiveBound => {
+    let geoLb = geographySeconds;
+    for (let i = depth; i < n; i++) {
+      const p = order[i];
+      const m = patientMonth[p];
+      let minCost = Infinity;
+      for (const t of options[p]) {
+        if (newMonthLoads[t][m] < remainingCapM[t][m] && costs[t][p] < minCost) {
+          minCost = costs[t][p];
+        }
+      }
+      if (minCost === Infinity) return { capacity: Infinity, secondary: Infinity };
+      geoLb += minCost;
+    }
+
+    let monthlySum = 0;
+    for (let m = 0; m < monthCount; m++) {
+      for (let t = 0; t < teamCount; t++) {
+        if (!enabledM[t][m]) continue;
+        const low = existingM[t][m] + newMonthLoads[t][m];
+        const high = Math.max(low, Math.min(maxM[t][m], low + remainingEligibleM[depth][t][m]));
+        const mid = (minM[t][m] + maxM[t][m]) / 2;
+        const loC = Math.max(low, Math.min(high, Math.floor(mid)));
+        const hiC = Math.max(low, Math.min(high, Math.ceil(mid)));
+        monthlySum += Math.min(
+          monthlyTeamCapacityCost(loC, minM[t][m], maxM[t][m]),
+          monthlyTeamCapacityCost(hiC, minM[t][m], maxM[t][m]),
+        );
+      }
+    }
+    const monthlyLb = activeMonthCells > 0 ? monthlySum / activeMonthCells : 0;
+
+    let yearlySum = 0;
+    for (let y = 0; y < yearCount; y++) {
+      const totalY = totalYearLoad[y];
+      if (totalY <= 0) continue;
+      let dev = 0;
+      for (let t = 0; t < teamCount; t++) {
+        const low = existingY[t][y] + newYearLoads[t][y];
+        const high = low + remainingEligibleY[depth][t][y];
+        const target = totalY * shares[t];
+        const loC = Math.max(low, Math.min(high, Math.floor(target)));
+        const hiC = Math.max(low, Math.min(high, Math.ceil(target)));
+        dev += Math.min(Math.abs(loC - target), Math.abs(hiC - target));
+      }
+      yearlySum += dev / totalY;
+    }
+    const yearlyLb = yearCount > 0 ? yearlySum / yearCount : 0;
+    const capacityLb = monthlyLb + 0.5 * yearlyLb;
+
+    const geoScoreLb = geoLb / (n * request.settings.referenceTravelTimeMinutes * 60);
+    return { capacity: capacityLb, secondary: weights.geography * geoScoreLb };
+  };
 
   const visit = (depth: number, geographySeconds: number) => {
     if (timedOut) return;
@@ -80,16 +229,17 @@ export function optimize(request: CalculateRequest, costs: number[][], weights: 
       timedOut = true;
       return;
     }
-    if (!canStillFit(depth, n, teams, loads, remainingEligible[depth])) return;
-    for (let index = 0; index < teams.length; index++) {
-      if (pecLoads[index] > pecMax || pecLoads[index] + remainingPEC[depth][index] < pecMin) return;
-    }
-    if (found && cannotBeat(lowerBound(depth, n, teams, loads, remainingEligible[depth], order, options, costs, geographySeconds, request.settings.referenceTravelTimeMinutes, weights), best)) return;
+    if (!canStillFit(depth)) return;
+    if (found && cannotBeat(lowerBound(depth, geographySeconds), best)) return;
     if (depth === n) {
-      const { scores } = summarize(request, assignment, costs, weights, known, primiparous);
+      const { scores } = summarize(request, assignment, costs, weights);
       let secondary = weights.geography * scores.geography;
       if (scores.parity !== null) secondary += weights.parity * scores.parity;
-      if (!found || scores.capacity < best.capacityObjective - 1e-12 || (Math.abs(scores.capacity - best.capacityObjective) <= 1e-12 && secondary < best.secondaryObjective - 1e-12)) {
+      if (
+        !found
+        || scores.capacity < best.capacityObjective - 1e-12
+        || (Math.abs(scores.capacity - best.capacityObjective) <= 1e-12 && secondary < best.secondaryObjective - 1e-12)
+      ) {
         best = {
           assignment: [...assignment],
           objective: scores.total,
@@ -102,15 +252,20 @@ export function optimize(request: CalculateRequest, costs: number[][], weights: 
       return;
     }
 
-    const patientIndex = order[depth];
-    for (const teamIndex of options[patientIndex]) {
-      if (loads[teamIndex] >= teams[teamIndex].maxPatients) continue;
-      loads[teamIndex]++;
-      if (patients[patientIndex].eligiblePec100) pecLoads[teamIndex]++;
-      assignment[patientIndex] = teamIndex;
-      visit(depth + 1, geographySeconds + costs[teamIndex][patientIndex]);
-      loads[teamIndex]--;
-      if (patients[patientIndex].eligiblePec100) pecLoads[teamIndex]--;
+    const p = order[depth];
+    const m = patientMonth[p];
+    const y = patientYear[p];
+    const isPec = Boolean(patients[p].eligiblePec100);
+    for (const t of options[p]) {
+      if (newMonthLoads[t][m] >= remainingCapM[t][m]) continue;
+      newMonthLoads[t][m]++;
+      newYearLoads[t][y]++;
+      if (isPec) pecLoads[t][y]++;
+      assignment[p] = t;
+      visit(depth + 1, geographySeconds + costs[t][p]);
+      newMonthLoads[t][m]--;
+      newYearLoads[t][y]--;
+      if (isPec) pecLoads[t][y]--;
       if (timedOut) return;
     }
   };
@@ -129,75 +284,6 @@ export function optimize(request: CalculateRequest, costs: number[][], weights: 
 
 function emptyResult(status: "infeasible" | "time_limit"): SearchResult {
   return { assignment: [], objective: 0, capacityObjective: 0, secondaryObjective: 0, status };
-}
-
-function canStillFit(
-  depth: number,
-  patientCount: number,
-  teams: CalculateRequest["teams"],
-  loads: number[],
-  remainingEligible: number[],
-): boolean {
-  const remaining = patientCount - depth;
-  let freeSlots = 0;
-  let minNeeded = 0;
-  for (let index = 0; index < teams.length; index++) {
-    if (loads[index] + remainingEligible[index] < teams[index].minPatients) return false;
-    freeSlots += teams[index].maxPatients - loads[index];
-    if (loads[index] < teams[index].minPatients) minNeeded += teams[index].minPatients - loads[index];
-  }
-  return freeSlots >= remaining && minNeeded <= remaining;
-}
-
-function lowerBound(
-  depth: number,
-  patientCount: number,
-  teams: CalculateRequest["teams"],
-  loads: number[],
-  remainingEligible: number[],
-  order: number[],
-  options: number[][],
-  costs: number[][],
-  geographySeconds: number,
-  referenceMinutes: number,
-  weights: Weights,
-): ObjectiveBound {
-  let geographyLowerBound = geographySeconds;
-  for (let index = depth; index < order.length; index++) {
-    const patientIndex = order[index];
-    let minCost = Infinity;
-    for (const teamIndex of options[patientIndex]) {
-      if (loads[teamIndex] < teams[teamIndex].maxPatients && costs[teamIndex][patientIndex] < minCost) {
-        minCost = costs[teamIndex][patientIndex];
-      }
-    }
-    if (minCost === Infinity) return { capacity: Infinity, secondary: Infinity };
-    geographyLowerBound += minCost;
-  }
-
-  let capacityLowerBound = 0;
-  for (let index = 0; index < teams.length; index++) {
-    const team = teams[index];
-    const width = team.maxPatients - team.minPatients;
-    if (width === 0) continue;
-    const low = Math.max(loads[index], team.minPatients);
-    const high = Math.min(team.maxPatients, loads[index] + remainingEligible[index]);
-    if (low > high) return { capacity: Infinity, secondary: Infinity };
-    const midpoint = (team.minPatients + team.maxPatients) / 2;
-    const loCandidate = Math.max(low, Math.min(high, Math.floor(midpoint)));
-    const hiCandidate = Math.max(low, Math.min(high, Math.ceil(midpoint)));
-    const deviation = Math.min(
-      Math.abs(2 * loCandidate - team.minPatients - team.maxPatients) / width,
-      Math.abs(2 * hiCandidate - team.minPatients - team.maxPatients) / width,
-    );
-    capacityLowerBound += deviation;
-  }
-  if (teams.length > 0) capacityLowerBound /= teams.length;
-
-  const geographyScoreLowerBound = patientCount > 0
-    ? geographyLowerBound / (patientCount * referenceMinutes * 60)
-    : 0;
-  return { capacity: capacityLowerBound, secondary: weights.geography * geographyScoreLowerBound };
 }
 
 function cannotBeat(bound: ObjectiveBound, best: SearchResult): boolean {

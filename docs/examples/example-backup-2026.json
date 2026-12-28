@@ -1,0 +1,2540 @@
+{
+  "format": "patient-dispatch-planner",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-28T12:00:00.000Z",
+  "data": {
+    "teams": [
+      {
+        "id": "team-a",
+        "name": "Équipe A",
+        "minPatients": 6,
+        "maxPatients": 8,
+        "members": [
+          {
+            "id": "m-a1",
+            "name": "Camille Laurent",
+            "address": "Place de la Bastille, Paris",
+            "placeId": ""
+          },
+          {
+            "id": "m-a2",
+            "name": "Nadia Benali",
+            "address": "Place de la Nation, Paris",
+            "placeId": ""
+          }
+        ]
+      },
+      {
+        "id": "team-b",
+        "name": "Équipe B",
+        "minPatients": 6,
+        "maxPatients": 8,
+        "members": [
+          {
+            "id": "m-b1",
+            "name": "Sophie Moreau",
+            "address": "Place d'Italie, Paris",
+            "placeId": ""
+          },
+          {
+            "id": "m-b2",
+            "name": "Claire Petit",
+            "address": "Place Denfert-Rochereau, Paris",
+            "placeId": ""
+          }
+        ]
+      },
+      {
+        "id": "team-c",
+        "name": "Équipe C",
+        "minPatients": 6,
+        "maxPatients": 8,
+        "members": [
+          {
+            "id": "m-c1",
+            "name": "Amélie Rousseau",
+            "address": "Parc des Buttes-Chaumont, Paris",
+            "placeId": ""
+          },
+          {
+            "id": "m-c2",
+            "name": "Inès Diallo",
+            "address": "Place Gambetta, Paris",
+            "placeId": ""
+          }
+        ]
+      }
+    ],
+    "patients": [
+      {
+        "id": "pat-2026-001",
+        "name": "Patiente 001",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-01-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-002",
+        "name": "Patiente 002",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-003",
+        "name": "Patiente 003",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-004",
+        "name": "Patiente 004",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-005",
+        "name": "Patiente 005",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-01-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-006",
+        "name": "Patiente 006",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-007",
+        "name": "Patiente 007",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-008",
+        "name": "Patiente 008",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-009",
+        "name": "Patiente 009",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-01-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-010",
+        "name": "Patiente 010",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-011",
+        "name": "Patiente 011",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-012",
+        "name": "Patiente 012",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-013",
+        "name": "Patiente 013",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-01-19",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-014",
+        "name": "Patiente 014",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-015",
+        "name": "Patiente 015",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-016",
+        "name": "Patiente 016",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-017",
+        "name": "Patiente 017",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-01-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-018",
+        "name": "Patiente 018",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-019",
+        "name": "Patiente 019",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-020",
+        "name": "Patiente 020",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-01-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-021",
+        "name": "Patiente 021",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-02-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-022",
+        "name": "Patiente 022",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-023",
+        "name": "Patiente 023",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-024",
+        "name": "Patiente 024",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-025",
+        "name": "Patiente 025",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-02-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-026",
+        "name": "Patiente 026",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-08",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-027",
+        "name": "Patiente 027",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-10",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-028",
+        "name": "Patiente 028",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-11",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-029",
+        "name": "Patiente 029",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-02-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-030",
+        "name": "Patiente 030",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-031",
+        "name": "Patiente 031",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-032",
+        "name": "Patiente 032",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-17",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-033",
+        "name": "Patiente 033",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-02-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-034",
+        "name": "Patiente 034",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-20",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-035",
+        "name": "Patiente 035",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-036",
+        "name": "Patiente 036",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-23",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-037",
+        "name": "Patiente 037",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-02-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-038",
+        "name": "Patiente 038",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-039",
+        "name": "Patiente 039",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-02-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-040",
+        "name": "Patiente 040",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-041",
+        "name": "Patiente 041",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-03-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-042",
+        "name": "Patiente 042",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-043",
+        "name": "Patiente 043",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-044",
+        "name": "Patiente 044",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-045",
+        "name": "Patiente 045",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-03-08",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-046",
+        "name": "Patiente 046",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-047",
+        "name": "Patiente 047",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-11",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-048",
+        "name": "Patiente 048",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-049",
+        "name": "Patiente 049",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-03-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-050",
+        "name": "Patiente 050",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-051",
+        "name": "Patiente 051",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-17",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-052",
+        "name": "Patiente 052",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-053",
+        "name": "Patiente 053",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-03-20",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-054",
+        "name": "Patiente 054",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-21",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-055",
+        "name": "Patiente 055",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-23",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-056",
+        "name": "Patiente 056",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-057",
+        "name": "Patiente 057",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-03-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-058",
+        "name": "Patiente 058",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-059",
+        "name": "Patiente 059",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-060",
+        "name": "Patiente 060",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-03-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-061",
+        "name": "Patiente 061",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-062",
+        "name": "Patiente 062",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-063",
+        "name": "Patiente 063",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-03",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-064",
+        "name": "Patiente 064",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-065",
+        "name": "Patiente 065",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-06",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-066",
+        "name": "Patiente 066",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-08",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-067",
+        "name": "Patiente 067",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-068",
+        "name": "Patiente 068",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-10",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-069",
+        "name": "Patiente 069",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-070",
+        "name": "Patiente 070",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-071",
+        "name": "Patiente 071",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-072",
+        "name": "Patiente 072",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-073",
+        "name": "Patiente 073",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-17",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-074",
+        "name": "Patiente 074",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-075",
+        "name": "Patiente 075",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-20",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-076",
+        "name": "Patiente 076",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-077",
+        "name": "Patiente 077",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-23",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-078",
+        "name": "Patiente 078",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-079",
+        "name": "Patiente 079",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-25",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-080",
+        "name": "Patiente 080",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-081",
+        "name": "Patiente 081",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-04-28",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-082",
+        "name": "Patiente 082",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-04-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-083",
+        "name": "Patiente 083",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-084",
+        "name": "Patiente 084",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-085",
+        "name": "Patiente 085",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-05-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-086",
+        "name": "Patiente 086",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-087",
+        "name": "Patiente 087",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-088",
+        "name": "Patiente 088",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-089",
+        "name": "Patiente 089",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-05-10",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-090",
+        "name": "Patiente 090",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-091",
+        "name": "Patiente 091",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-092",
+        "name": "Patiente 092",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-093",
+        "name": "Patiente 093",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-05-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-094",
+        "name": "Patiente 094",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-095",
+        "name": "Patiente 095",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-19",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-096",
+        "name": "Patiente 096",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-097",
+        "name": "Patiente 097",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-05-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-098",
+        "name": "Patiente 098",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-099",
+        "name": "Patiente 099",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-100",
+        "name": "Patiente 100",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-101",
+        "name": "Patiente 101",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-05-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-102",
+        "name": "Patiente 102",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-05-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-103",
+        "name": "Patiente 103",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-104",
+        "name": "Patiente 104",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-105",
+        "name": "Patiente 105",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-06-03",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-106",
+        "name": "Patiente 106",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-107",
+        "name": "Patiente 107",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-06",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-108",
+        "name": "Patiente 108",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-08",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-109",
+        "name": "Patiente 109",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-06-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-110",
+        "name": "Patiente 110",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-111",
+        "name": "Patiente 111",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-12",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-112",
+        "name": "Patiente 112",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-113",
+        "name": "Patiente 113",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-06-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-114",
+        "name": "Patiente 114",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-115",
+        "name": "Patiente 115",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-17",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-116",
+        "name": "Patiente 116",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-117",
+        "name": "Patiente 117",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-06-20",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-118",
+        "name": "Patiente 118",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-21",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-119",
+        "name": "Patiente 119",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-23",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-120",
+        "name": "Patiente 120",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-121",
+        "name": "Patiente 121",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-06-25",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-122",
+        "name": "Patiente 122",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-123",
+        "name": "Patiente 123",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-28",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-124",
+        "name": "Patiente 124",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-06-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-125",
+        "name": "Patiente 125",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-07-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-126",
+        "name": "Patiente 126",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-127",
+        "name": "Patiente 127",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-128",
+        "name": "Patiente 128",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-129",
+        "name": "Patiente 129",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-07-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-130",
+        "name": "Patiente 130",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-131",
+        "name": "Patiente 131",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-132",
+        "name": "Patiente 132",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-133",
+        "name": "Patiente 133",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-07-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-134",
+        "name": "Patiente 134",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-135",
+        "name": "Patiente 135",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-136",
+        "name": "Patiente 136",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-137",
+        "name": "Patiente 137",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-07-19",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-138",
+        "name": "Patiente 138",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-139",
+        "name": "Patiente 139",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-140",
+        "name": "Patiente 140",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-141",
+        "name": "Patiente 141",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-07-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-142",
+        "name": "Patiente 142",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-143",
+        "name": "Patiente 143",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-144",
+        "name": "Patiente 144",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-07-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-145",
+        "name": "Patiente 145",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-08-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-146",
+        "name": "Patiente 146",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-147",
+        "name": "Patiente 147",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-148",
+        "name": "Patiente 148",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-06",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-149",
+        "name": "Patiente 149",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-08-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-150",
+        "name": "Patiente 150",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-151",
+        "name": "Patiente 151",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-11",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-152",
+        "name": "Patiente 152",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-153",
+        "name": "Patiente 153",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-08-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-154",
+        "name": "Patiente 154",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-155",
+        "name": "Patiente 155",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-17",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-156",
+        "name": "Patiente 156",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-19",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-157",
+        "name": "Patiente 157",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-08-20",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-158",
+        "name": "Patiente 158",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-159",
+        "name": "Patiente 159",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-160",
+        "name": "Patiente 160",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-25",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-161",
+        "name": "Patiente 161",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-08-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-162",
+        "name": "Patiente 162",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-163",
+        "name": "Patiente 163",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-08-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-164",
+        "name": "Patiente 164",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-165",
+        "name": "Patiente 165",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-166",
+        "name": "Patiente 166",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-03",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-167",
+        "name": "Patiente 167",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-168",
+        "name": "Patiente 168",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-06",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-169",
+        "name": "Patiente 169",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-170",
+        "name": "Patiente 170",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-08",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-171",
+        "name": "Patiente 171",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-172",
+        "name": "Patiente 172",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-11",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-173",
+        "name": "Patiente 173",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-174",
+        "name": "Patiente 174",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-175",
+        "name": "Patiente 175",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-176",
+        "name": "Patiente 176",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-177",
+        "name": "Patiente 177",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-178",
+        "name": "Patiente 178",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-19",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-179",
+        "name": "Patiente 179",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-20",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-180",
+        "name": "Patiente 180",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-181",
+        "name": "Patiente 181",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-23",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-182",
+        "name": "Patiente 182",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-183",
+        "name": "Patiente 183",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-25",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-184",
+        "name": "Patiente 184",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-185",
+        "name": "Patiente 185",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-09-28",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-186",
+        "name": "Patiente 186",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-09-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-187",
+        "name": "Patiente 187",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-188",
+        "name": "Patiente 188",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-189",
+        "name": "Patiente 189",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-10-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-190",
+        "name": "Patiente 190",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-191",
+        "name": "Patiente 191",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-192",
+        "name": "Patiente 192",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-09",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-193",
+        "name": "Patiente 193",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-10-10",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-194",
+        "name": "Patiente 194",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-195",
+        "name": "Patiente 195",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-196",
+        "name": "Patiente 196",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-15",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-197",
+        "name": "Patiente 197",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-10-16",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-198",
+        "name": "Patiente 198",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-18",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-199",
+        "name": "Patiente 199",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-19",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-200",
+        "name": "Patiente 200",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-21",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-201",
+        "name": "Patiente 201",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-10-22",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-202",
+        "name": "Patiente 202",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-24",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-203",
+        "name": "Patiente 203",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-26",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-204",
+        "name": "Patiente 204",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-27",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-205",
+        "name": "Patiente 205",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-10-29",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-206",
+        "name": "Patiente 206",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-10-30",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-207",
+        "name": "Patiente 207",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-208",
+        "name": "Patiente 208",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-209",
+        "name": "Patiente 209",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-11-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-210",
+        "name": "Patiente 210",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-211",
+        "name": "Patiente 211",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-07",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-212",
+        "name": "Patiente 212",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-08",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-213",
+        "name": "Patiente 213",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-11-10",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-214",
+        "name": "Patiente 214",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-11",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-215",
+        "name": "Patiente 215",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-216",
+        "name": "Patiente 216",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-14",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-217",
+        "name": "Patiente 217",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-11-16",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-218",
+        "name": "Patiente 218",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-17",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-219",
+        "name": "Patiente 219",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-19",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-220",
+        "name": "Patiente 220",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-20",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-221",
+        "name": "Patiente 221",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-11-22",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-222",
+        "name": "Patiente 222",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-23",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-223",
+        "name": "Patiente 223",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-25",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-224",
+        "name": "Patiente 224",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-26",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-225",
+        "name": "Patiente 225",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-11-28",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-226",
+        "name": "Patiente 226",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-11-29",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-227",
+        "name": "Patiente 227",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-01",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-228",
+        "name": "Patiente 228",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-02",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-229",
+        "name": "Patiente 229",
+        "address": "Place Félix Éboué, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-12-04",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-230",
+        "name": "Patiente 230",
+        "address": "Belleville, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-05",
+        "assignedTeamId": "team-a"
+      },
+      {
+        "id": "pat-2026-231",
+        "name": "Patiente 231",
+        "address": "Ménilmontant, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-07",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-232",
+        "name": "Patiente 232",
+        "address": "Porte de Vincennes, Paris",
+        "placeId": "",
+        "parity": "",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-09",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-233",
+        "name": "Patiente 233",
+        "address": "Alésia, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-12-10",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-234",
+        "name": "Patiente 234",
+        "address": "Tolbiac, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-12",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-235",
+        "name": "Patiente 235",
+        "address": "Place de la République, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-13",
+        "assignedTeamId": "team-b"
+      },
+      {
+        "id": "pat-2026-236",
+        "name": "Patiente 236",
+        "address": "Gare de Lyon, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-15",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-237",
+        "name": "Patiente 237",
+        "address": "Gare d'Austerlitz, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-12-16",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-238",
+        "name": "Patiente 238",
+        "address": "Parc Montsouris, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-18",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-239",
+        "name": "Patiente 239",
+        "address": "Gare Montparnasse, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-19",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-240",
+        "name": "Patiente 240",
+        "address": "Parc de la Villette, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-21",
+        "assignedTeamId": "team-c"
+      },
+      {
+        "id": "pat-2026-241",
+        "name": "Patiente 241",
+        "address": "Place de Clichy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-12-22",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-242",
+        "name": "Patiente 242",
+        "address": "Place de la Nation, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-24",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-243",
+        "name": "Patiente 243",
+        "address": "Place d'Italie, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-26",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-244",
+        "name": "Patiente 244",
+        "address": "Canal Saint-Martin, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-27",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-245",
+        "name": "Patiente 245",
+        "address": "Parc de Bercy, Paris",
+        "placeId": "",
+        "parity": "primiparous",
+        "eligiblePec100": true,
+        "expectedDeliveryDate": "2026-12-29",
+        "assignedTeamId": null
+      },
+      {
+        "id": "pat-2026-246",
+        "name": "Patiente 246",
+        "address": "Place Voltaire, Paris",
+        "placeId": "",
+        "parity": "multiparous",
+        "eligiblePec100": false,
+        "expectedDeliveryDate": "2026-12-30",
+        "assignedTeamId": null
+      }
+    ],
+    "settings": [
+      {
+        "id": "default",
+        "birthCentre": {
+          "address": "Hôpital Trousseau, Paris",
+          "placeId": ""
+        }
+      }
+    ]
+  }
+}
