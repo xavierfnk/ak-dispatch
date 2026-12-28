@@ -1,6 +1,6 @@
 # Repository guide
 
-Patient Dispatch Planner is a local-first web application for preparing draft patient-to-midwife-team assignments by delivery-month cohort. It is built with React and TypeScript and runs entirely in the browser.
+Patient Dispatch Planner is a local-first web application for dispatching new unassigned patients to midwife teams based on expected delivery dates, monthly capacities, and cumulative target-year loads. It is built with React and TypeScript and runs entirely in the browser.
 
 ## Project layout
 
@@ -8,7 +8,7 @@ Patient Dispatch Planner is a local-first web application for preparing draft pa
 - `web/src/`: React UI, TypeScript models and validation, Dexie/IndexedDB persistence, and API-key storage.
 - `docs/`: French user-facing project and data-processing documentation.
 
-The app is served as static files; there is no application server. The TypeScript calculation module runs the optimizer and route lookup in the browser. The browser database stores the editable team/cohort data and local simulation history. The Google API key is stored in browser local storage.
+The app is served as static files; there is no application server. The TypeScript calculation module runs the optimizer and route lookup in the browser. The browser database stores editable teams, patients (including delivery dates and validated team assignments), and settings. The Google API key is stored in browser local storage.
 
 ## Build, run, and test
 
