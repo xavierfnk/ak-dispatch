@@ -48,18 +48,11 @@ Une alerte prévient mais ne coupe pas la facturation. Le quota est le vrai gard
 
 ## 6. Combien de calculs sont gratuits ?
 
-Google offre **10 000 éléments gratuits par mois**, puis facture environ **5 $ US par 1 000 éléments** (tarifs de décembre 2026, à vérifier sur la [page officielle](https://mapsplatform.google.com/pricing/)).
+Chaque SKU Essentials de Routes API inclut **10 000 événements gratuits par mois** ; les tarifs ensuite dépendent du SKU et du volume (à vérifier sur la [page officielle](https://mapsplatform.google.com/pricing/)).
 
-Un « élément » est un trajet entre deux adresses. L’application en demande **deux par trajet** (vélo et transports en commun), donc :
+Les trajets à vélo utilisent **Compute Routes**, facturé **par requête** : l’application envoie une requête par origine et destination. Les trajets en voiture et en transports en commun utilisent **Compute Route Matrix**, facturé **par élément** (une origine × une destination). Une maison de naissance configurée ajoute un trajet à vélo et un trajet en transports en commun par patiente.
 
-`éléments ≈ 2 × patientes × (sages-femmes + 1 si une maison de naissance est configurée)`
-
-| Calcul | Éléments | Calculs gratuits par mois |
-| --- | --- | --- |
-| 1 sage-femme, 10 patientes | 20 | 500 |
-| 6 sages-femmes, 20 patientes, maison de naissance | 280 | 35 |
-
-L’application refuse plus de 625 éléments par calcul : un calcul maximal consomme donc environ 625 éléments, soit **16 calculs** par mois. Chaque nouveau calcul rappelle Google, même sans changement.
+L’application refuse plus de 625 trajets élémentaires par calcul. Ce plafond technique n’est pas une estimation de la facture, car les requêtes vélo et les éléments de matrice sont comptés séparément. Chaque nouveau calcul rappelle Google, même sans changement.
 
 ## 7. Saisir la clé dans l’application
 

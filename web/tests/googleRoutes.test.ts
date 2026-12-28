@@ -28,21 +28,29 @@ function request(
 }
 
 test("each member is routed using their preferred travel mode (bike, transit, or car)", async () => {
-  const callsByMode = new Map<string, string[]>();
-  const restore = mockFetch(async (_input, init) => {
+  const calls: string[] = [];
+  const restore = mockFetch(async (input, init) => {
     const headers = init?.headers as Record<string, string>;
     assert.equal(headers["X-Goog-Api-Key"], "test-key");
-    assert.equal(headers["X-Goog-FieldMask"], "originIndex,destinationIndex,duration,status,condition");
     assert.equal(init?.redirect, "error");
     const body = JSON.parse(String(init?.body)) as {
       travelMode: string;
-      origins: Array<{ waypoint: { address?: string } }>;
-      destinations: Array<{ waypoint: { address?: string } }>;
+      origins?: Array<{ waypoint: { address?: string } }>;
+      destinations?: Array<{ waypoint: { address?: string } }>;
     };
-    callsByMode.set(body.travelMode, body.origins.map((origin) => origin.waypoint.address ?? ""));
-    assert.equal(body.origins.length, 1);
-    assert.equal(body.destinations.length, 1);
-    const durationByMode: Record<string, string> = { BICYCLE: "60s", TRANSIT: "90s", DRIVE: "120s" };
+    const endpoint = String(input).split("googleapis.com/")[1];
+    calls.push(`${endpoint}:${body.travelMode}`);
+    if (endpoint === "directions/v2:computeRoutes") {
+      assert.equal(headers["X-Goog-FieldMask"], "routes.duration");
+      assert.equal(body.travelMode, "BICYCLE");
+      return Response.json({ routes: [{ duration: "60s" }] });
+    }
+    assert.equal(endpoint, "distanceMatrix/v2:computeRouteMatrix");
+    assert.equal(headers["X-Goog-FieldMask"], "originIndex,destinationIndex,duration,status,condition");
+    if (body.travelMode === "BICYCLE") return new Response("BICYCLE is not supported for route matrices", { status: 400 });
+    assert.equal(body.origins?.length, 1);
+    assert.equal(body.destinations?.length, 1);
+    const durationByMode: Record<string, string> = { TRANSIT: "90s", DRIVE: "120s" };
     return new Response(JSON.stringify([
       { originIndex: 0, destinationIndex: 0, duration: durationByMode[body.travelMode], condition: "ROUTE_EXISTS", status: { code: 0 } },
     ]), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -64,9 +72,11 @@ test("each member is routed using their preferred travel mode (bike, transit, or
     ));
     assert.equal(matrix.elementCount, 3);
     assert.equal(matrix.costs[0][0], 90);
-    assert.deepEqual(callsByMode.get("BICYCLE"), ["40 Rue de Rivoli, Paris"]);
-    assert.deepEqual(callsByMode.get("TRANSIT"), ["27 Rue Saint-Denis, Paris"]);
-    assert.deepEqual(callsByMode.get("DRIVE"), ["10 Avenue de la République, Paris"]);
+    assert.deepEqual(calls.sort(), [
+      "directions/v2:computeRoutes:BICYCLE",
+      "distanceMatrix/v2:computeRouteMatrix:DRIVE",
+      "distanceMatrix/v2:computeRouteMatrix:TRANSIT",
+    ]);
     assert.deepEqual(matrix.candidateCosts[0].memberSeconds.map((member) => member.seconds), [60, 90, 120]);
     assert.deepEqual(matrix.candidateCosts[0].memberSeconds.map((member) => member.travelMode), ["BICYCLE", "TRANSIT", "DRIVE"]);
   } finally {
@@ -76,22 +86,21 @@ test("each member is routed using their preferred travel mode (bike, transit, or
 
 test("route requests contain only addresses and routing options", async () => {
   let calls = 0;
-  const restore = mockFetch(async (_input, init) => {
+  const restore = mockFetch(async (input, init) => {
     calls++;
+    assert.ok(String(input).endsWith("directions/v2:computeRoutes"));
     const payload = String(init?.body);
     for (const forbidden of ["team-private", "member-private", "patient-private", "primiparous", "eligiblePec100", "2027-04-10"]) {
       assert.ok(!payload.includes(forbidden), `Google request included local assignment data ${forbidden}: ${payload}`);
     }
     const body = JSON.parse(payload) as {
-      origins: Array<{ waypoint: { address?: string } }>;
-      destinations: Array<{ waypoint: { address?: string } }>;
+      origin: { address?: string };
+      destination: { address?: string };
     };
-    assert.equal(body.origins[0].waypoint.address, "40 Rue de Rivoli, Paris");
-    assert.equal(body.destinations[0].waypoint.address, "27 Rue Saint-Denis, Paris");
-    return new Response(JSON.stringify([{ originIndex: 0, destinationIndex: 0, duration: "60s", condition: "ROUTE_EXISTS", status: { code: 0 } }]), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    assert.deepEqual(Object.keys(body).sort(), ["destination", "origin", "travelMode"]);
+    assert.equal(body.origin.address, "40 Rue de Rivoli, Paris");
+    assert.equal(body.destination.address, "27 Rue Saint-Denis, Paris");
+    return Response.json({ routes: [{ duration: "60s" }] });
   });
 
   try {
@@ -107,12 +116,12 @@ test("route requests contain only addresses and routing options", async () => {
 
 test("an unresolved member route does not produce a partial mean", async () => {
   let calls = 0;
-  const restore = mockFetch(async () => {
+  const restore = mockFetch(async (_input, init) => {
     calls++;
-    return new Response(JSON.stringify([
-      { originIndex: 0, destinationIndex: 0, duration: "60s", condition: "ROUTE_EXISTS", status: { code: 0 } },
-      { originIndex: 1, destinationIndex: 0, condition: "ROUTE_NOT_FOUND", status: { code: 0 } },
-    ]), { status: 200, headers: { "Content-Type": "application/json" } });
+    const body = JSON.parse(String(init?.body)) as { origin: { address: string } };
+    return body.origin.address === "Lyon"
+      ? new Response("Route not found", { status: 404 })
+      : Response.json({ routes: [{ duration: "60s" }] });
   });
 
   try {
@@ -130,7 +139,8 @@ test("an unresolved member route does not produce a partial mean", async () => {
     ));
     assert.equal(matrix.unresolvedRoutes.length, 1);
     assert.equal(matrix.unresolvedRoutes[0].memberId, "member-b");
-    assert.equal(calls, 1);
+    assert.equal(matrix.unresolvedRoutes[0].code, "BICYCLE:route_not_found");
+    assert.equal(calls, 2);
     assert.equal(matrix.candidateCosts.length, 0);
   } finally {
     restore();
@@ -140,12 +150,18 @@ test("an unresolved member route does not produce a partial mean", async () => {
 test("matrix requests stay within Google waypoint and element limits", async () => {
   let calls = 0;
   const modes = new Set<string>();
-  const restore = mockFetch(async (_input, init) => {
+  const restore = mockFetch(async (input, init) => {
     calls++;
     const payload = String(init?.body);
     if (calls === 1) {
       assert.ok(payload.includes('"placeId":"origin-place-0"'));
       assert.ok(!payload.includes("member-"));
+    }
+    if (String(input).endsWith("directions/v2:computeRoutes")) {
+      const body = JSON.parse(payload) as { travelMode: string };
+      assert.equal(body.travelMode, "BICYCLE");
+      modes.add(body.travelMode);
+      return Response.json({ routes: [{ duration: "60s" }] });
     }
     const body = JSON.parse(payload) as {
       travelMode: string;
@@ -182,8 +198,8 @@ test("matrix requests stay within Google waypoint and element limits", async () 
     );
     input.settings.birthCentre = { placeId: "centre-place" };
     const matrix = await googleRoutesProvider("test-key").compute(input);
-    // BICYCLE: 11x26 (1x2=2 calls), TRANSIT: 12x26 (2x3=6 calls), DRIVE: 5x26 (1x2=2 calls)
-    assert.equal(calls, 10);
+    // BICYCLE: 11x26 individual calls, TRANSIT: 12x26 (2x3=6 calls), DRIVE: 5x26 (1x2=2 calls)
+    assert.equal(calls, 294);
     assert.equal(matrix.elementCount, 26 * 26 + 2 * 26);
     assert.equal(matrix.candidateCosts.length, 26);
     assert.deepEqual(matrix.birthCentreTravelTimes, patients.map((patient) => ({ patientId: patient.id, seconds: 60, travelMode: "BICYCLE" })));
@@ -226,21 +242,29 @@ test("birth-centre routes are calculated once per patient without changing team 
     ],
   );
   input.settings.birthCentre = { address: "Birth centre" };
-  const restore = mockFetch(async (_url, init) => {
-    const body = JSON.parse(String(init?.body));
-    assert.deepEqual(Object.keys(body).sort(), ["destinations", "origins", "travelMode"]);
-    if (body.travelMode === "BICYCLE") {
-      assert.deepEqual(body.origins, [{ waypoint: { address: "Member home" } }, { waypoint: { address: "Birth centre" } }]);
-    } else {
-      assert.deepEqual(body.origins, [{ waypoint: { address: "Birth centre" } }]);
+  const restore = mockFetch(async (input, init) => {
+    const body = JSON.parse(String(init?.body)) as {
+      travelMode: string;
+      origin?: { address: string };
+      destination?: { address: string };
+      origins?: Array<{ waypoint: { address: string } }>;
+      destinations?: Array<{ waypoint: { address: string } }>;
+    };
+    if (String(input).endsWith("directions/v2:computeRoutes")) {
+      assert.deepEqual(Object.keys(body).sort(), ["destination", "origin", "travelMode"]);
+      assert.equal(body.travelMode, "BICYCLE");
+      const destinationIndex = body.destination?.address === "Patient two" ? 1 : 0;
+      const duration = body.origin?.address === "Member home" ? 60 : 120 + destinationIndex * 120;
+      return Response.json({ routes: [{ duration: `${duration}s` }] });
     }
+    assert.ok(String(input).endsWith("distanceMatrix/v2:computeRouteMatrix"));
+    assert.deepEqual(Object.keys(body).sort(), ["destinations", "origins", "travelMode"]);
+    assert.equal(body.travelMode, "TRANSIT");
+    assert.deepEqual(body.origins, [{ waypoint: { address: "Birth centre" } }]);
     assert.deepEqual(body.destinations, [{ waypoint: { address: "Patient one" } }, { waypoint: { address: "Patient two" } }]);
-    return Response.json(body.origins.flatMap((origin: { waypoint: { address: string } }, originIndex: number) =>
-      body.destinations.map((_destination: unknown, destinationIndex: number) => ({
-        originIndex, destinationIndex, condition: "ROUTE_EXISTS",
-        duration: `${origin.waypoint.address === "Member home" ? 60 : body.travelMode === "BICYCLE" ? 120 + destinationIndex * 120 : 180}s`,
-      })),
-    ));
+    return Response.json(body.destinations?.map((_destination, destinationIndex) => ({
+      originIndex: 0, destinationIndex, condition: "ROUTE_EXISTS", duration: "180s",
+    })));
   });
   try {
     // when
@@ -276,16 +300,14 @@ test("an unavailable birth-centre route is shown as unavailable without blocking
     [{ id: "patient", location: { address: "Patient home" }, parity: "primiparous", eligiblePec100: false }],
   );
   input.settings.birthCentre = { placeId: "centre-place" };
-  const restore = mockFetch(async (_url, init) => {
-    const body = JSON.parse(String(init?.body)) as { travelMode: string };
-    return Response.json(
-      body.travelMode === "BICYCLE"
-        ? [
-            { originIndex: 0, destinationIndex: 0, duration: "60s", condition: "ROUTE_EXISTS" },
-            { originIndex: 1, destinationIndex: 0, condition: "ROUTE_NOT_FOUND" },
-          ]
-        : [{ originIndex: 0, destinationIndex: 0, condition: "ROUTE_NOT_FOUND" }],
-    );
+  const restore = mockFetch(async (input, init) => {
+    const body = JSON.parse(String(init?.body)) as { travelMode: string; origin?: { address?: string } };
+    if (String(input).endsWith("directions/v2:computeRoutes")) {
+      return body.origin?.address === "Member home"
+        ? Response.json({ routes: [{ duration: "60s" }] })
+        : new Response("Route not found", { status: 404 });
+    }
+    return Response.json([{ originIndex: 0, destinationIndex: 0, condition: "ROUTE_NOT_FOUND" }]);
   });
   try {
     // when

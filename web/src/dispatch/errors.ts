@@ -10,10 +10,12 @@ export class DispatchValidationError extends Error {
 
 export class ProviderError extends Error {
   readonly code: string;
+  readonly status?: number;
 
-  constructor(code: string) {
+  constructor(code: string, status?: number) {
     super(code);
     this.name = "ProviderError";
     this.code = code;
+    this.status = status;
   }
 }

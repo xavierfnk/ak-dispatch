@@ -2,14 +2,18 @@ import { DEFAULT_TRAVEL_MODE, type CalculateRequest, type TravelMode } from "../
 import type { CandidateTravelCost, Location, MemberSeconds, RouteMatrix, RouteProvider } from "./types";
 import { ProviderError } from "./errors.ts";
 
-const routesEndpoint = "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix";
-const routesFieldMask = "originIndex,destinationIndex,duration,status,condition";
+const routeMatrixEndpoint = "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix";
+const routesEndpoint = "https://routes.googleapis.com/directions/v2:computeRoutes";
+const routeMatrixFieldMask = "originIndex,destinationIndex,duration,status,condition";
+const routesFieldMask = "routes.duration";
+const bicycleRequestBatchSize = 6;
 const maxElementsPerCall = 625;
 const maxTransitElements = 100;
 const waypointsPerSide = 25;
 const maxGoogleResponse = 2 << 20;
 const googleRequestTimeout = 15_000;
 const allTravelModes: readonly TravelMode[] = ["BICYCLE", "TRANSIT", "DRIVE"];
+const matrixTravelModes: readonly TravelMode[] = ["TRANSIT", "DRIVE"];
 const birthCentreTravelModes: readonly TravelMode[] = ["BICYCLE", "TRANSIT"];
 
 interface MatrixElement {
@@ -43,6 +47,16 @@ interface MatrixRequest {
   origins: MatrixWaypoint[];
   destinations: MatrixWaypoint[];
   travelMode: string;
+}
+
+interface RoutesRequest {
+  origin: Waypoint;
+  destination: Waypoint;
+  travelMode: string;
+}
+
+interface RoutesResponse {
+  routes?: Array<{ duration?: string }>;
 }
 
 function estimateElements(request: CalculateRequest): number {
@@ -99,7 +113,50 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
   }
   if (totalElements === 0) return matrix;
 
-  for (const travelMode of allTravelModes) {
+  // Route Matrix rejects BICYCLE; Compute Routes supports it but handles one pair per call.
+  const bicycleLegs = originsByMode.BICYCLE.flatMap((origin) =>
+    request.patients.map((patient, patientIndex) => ({ origin, patient, patientIndex })),
+  );
+  for (let start = 0; start < bicycleLegs.length; start += bicycleRequestBatchSize) {
+    const results = await Promise.allSettled(bicycleLegs.slice(start, start + bicycleRequestBatchSize).map(async ({ origin, patient, patientIndex }) => {
+      const body: RoutesRequest = {
+        origin: toWaypoint(origin.location),
+        destination: toWaypoint(patient.location),
+        travelMode: "BICYCLE",
+      };
+      try {
+        const response = await postJSON<RoutesResponse>(routesEndpoint, routesFieldMask, body, apiKey, signal);
+        if (!response || !Array.isArray(response.routes)) throw new ProviderError("provider_invalid_response");
+        const route = response.routes[0];
+        if (!route) {
+          cellErrors[origin.teamIndex][origin.memberIndex][patientIndex].push("BICYCLE:route_not_found");
+          return;
+        }
+        const durationSeconds = parseDurationSeconds(route.duration ?? "");
+        if (durationSeconds === null || durationSeconds < 0) {
+          cellErrors[origin.teamIndex][origin.memberIndex][patientIndex].push("BICYCLE:invalid_duration");
+          return;
+        }
+        const best = bestRoutes[origin.teamIndex][origin.memberIndex][patientIndex];
+        if (!best.available || durationSeconds < best.durationSeconds) {
+          best.seconds = Math.round(durationSeconds);
+          best.durationSeconds = durationSeconds;
+          best.mode = "BICYCLE";
+          best.available = true;
+        }
+      } catch (error) {
+        if (error instanceof ProviderError && error.status === 404) {
+          cellErrors[origin.teamIndex][origin.memberIndex][patientIndex].push("BICYCLE:route_not_found");
+          return;
+        }
+        throw error;
+      }
+    }));
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure?.status === "rejected") throw failure.reason;
+  }
+
+  for (const travelMode of matrixTravelModes) {
     const modeOrigins = originsByMode[travelMode];
     if (modeOrigins.length === 0) continue;
     const chunkSize = travelMode === "TRANSIT" ? 10 : waypointsPerSide;
@@ -119,7 +176,7 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
           throw new ProviderError("invalid_matrix_chunk");
         }
 
-        const elements = await postJSON<MatrixElement[]>(routesEndpoint, routesFieldMask, body, apiKey, signal);
+        const elements = await postJSON<MatrixElement[]>(routeMatrixEndpoint, routeMatrixFieldMask, body, apiKey, signal);
         if (!Array.isArray(elements)) throw new ProviderError("provider_invalid_response");
         const seen = originChunk.map(() => new Array<boolean>(patientChunk.length).fill(false));
         for (const element of elements) {
@@ -279,7 +336,7 @@ async function postJSON<T>(endpoint: string, fieldMask: string, input: unknown, 
       }
       throw new ProviderError("provider_unavailable");
     }
-    if (response.status < 200 || response.status >= 300) throw new ProviderError("provider_rejected");
+    if (response.status < 200 || response.status >= 300) throw new ProviderError("provider_rejected", response.status);
     try {
       return JSON.parse(data) as T;
     } catch {
