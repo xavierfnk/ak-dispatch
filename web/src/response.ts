@@ -42,6 +42,21 @@ export const calculateResponseSchema = z.object({
     knownParityRatio: nullableNumber,
     batchTargetPrimiparousRatio: nullableNumber,
     mixDeviation: nullableNumber,
+    monthlyLoads: z.array(z.object({
+      month: z.string(),
+      existingCount: z.number().int(),
+      assignedCount: z.number().int(),
+      minPatients: z.number().int(),
+      maxPatients: z.number().int(),
+    })).optional(),
+    yearlyLoads: z.array(z.object({
+      year: z.string(),
+      existingCount: z.number().int(),
+      assignedCount: z.number().int(),
+      primiparousCount: z.number().int(),
+      multiparousCount: z.number().int(),
+      pec100Count: z.number().int(),
+    })).optional(),
   })),
   candidateTravelCosts: z.array(z.object({
     patientId: z.string(),

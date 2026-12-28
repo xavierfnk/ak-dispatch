@@ -3,7 +3,14 @@ import type { CalculateRequest } from "../types";
 import { DispatchValidationError, ProviderError } from "./errors.ts";
 import { googleRoutesProvider } from "./googleRoutes.ts";
 import { optimize } from "./optimizer.ts";
-import { explainAssignments, parityTotals, summarize } from "./scoring.ts";
+import {
+  deliveryMonth,
+  explainAssignments,
+  isValidIsoDate,
+  monthTeamConfig,
+  parityTotals,
+  summarize,
+} from "./scoring.ts";
 import type { Location, RouteMatrix, RouteProvider, Weights } from "./types";
 import { finite } from "./utils.ts";
 
@@ -14,6 +21,7 @@ const maxCapacity = 1_000_000;
 const maxRouteElements = 625;
 const fixedWeights: Weights = { capacity: 0.8, geography: 0.15, parity: 0.05 };
 const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+const yearPattern = /^\d{4}$/;
 
 const errorMessages: Record<string, string> = {
   missing_api_key: "Ajoutez votre clé Google Maps dans Configuration avant de calculer les trajets.",
@@ -61,7 +69,7 @@ export async function calculateWithProvider(
   if (issues.length > 0) throw new DispatchValidationError(issues);
 
   let effectiveWeights = { ...fixedWeights };
-  const { known, primiparous } = parityTotals(effectiveRequest.cohort.patients);
+  const { known } = parityTotals(effectiveRequest.patients, effectiveRequest.teams);
   if (known === 0) {
     const total = effectiveWeights.capacity + effectiveWeights.geography;
     effectiveWeights = {
@@ -95,18 +103,28 @@ export async function calculateWithProvider(
     issues: [],
   };
 
-  let minTotal = 0;
-  let maxTotal = 0;
-  for (const team of effectiveRequest.teams) {
-    minTotal += team.minPatients;
-    maxTotal += team.maxPatients;
+  const patientsByMonth = new Map<string, number>();
+  for (const patient of effectiveRequest.patients) {
+    const month = deliveryMonth(patient.expectedDeliveryDate);
+    patientsByMonth.set(month, (patientsByMonth.get(month) ?? 0) + 1);
   }
-  if (effectiveRequest.cohort.patients.length < minTotal || effectiveRequest.cohort.patients.length > maxTotal) {
-    response.issues.push("Aggregate team capacity cannot fit this cohort.");
-    return response;
+  for (const [month, count] of patientsByMonth.entries()) {
+    let available = 0;
+    for (const team of effectiveRequest.teams) {
+      const config = monthTeamConfig(team, month);
+      if (!config.enabled) continue;
+      const existing = team.existingMonthlyLoads?.[month] ?? 0;
+      available += Math.max(0, config.maxPatients - existing);
+    }
+    if (count > available) {
+      response.issues.push(`Aggregate team capacity cannot fit ${month}.`);
+      return response;
+    }
   }
 
-  const requiredRouteElements = routeElementCount(effectiveRequest) * provider.routeModesPerPair;
+  const requiredRouteElements = provider.estimateElements
+    ? provider.estimateElements(effectiveRequest)
+    : routeElementCount(effectiveRequest) * provider.routeModesPerPair;
   if (routeLimit > 0 && requiredRouteElements > routeLimit) {
     throw new DispatchValidationError([
       `This calculation requires ${requiredRouteElements} route elements; the configured per-calculation limit is ${routeLimit}.`,
@@ -114,8 +132,9 @@ export async function calculateWithProvider(
   }
 
   response.routeLookup.lookedUpAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-  const matrix = await provider.compute(effectiveRequest, signal);
-  validateMatrix(matrix, effectiveRequest.teams.length, effectiveRequest.cohort.patients.length);
+  const rawMatrix = await provider.compute(effectiveRequest, signal);
+  validateMatrix(rawMatrix, effectiveRequest.teams.length, effectiveRequest.patients.length);
+  const matrix = applyMonthOverrides(effectiveRequest, rawMatrix);
   response.routeLookup.elementCount = matrix.elementCount;
   response.candidateTravelCosts = matrix.candidateCosts;
   response.birthCentreTravelTimes = matrix.birthCentreTravelTimes;
@@ -150,29 +169,66 @@ export async function calculateWithProvider(
   }
   response.solver.objective = search.objective;
 
-  const teamForPatient = new Array<number>(effectiveRequest.cohort.patients.length);
+  const teamForPatient = new Array<number>(effectiveRequest.patients.length);
   search.assignment.forEach((teamIndex, patientIndex) => {
     teamForPatient[patientIndex] = teamIndex;
     response.assignments.push({
-      patientId: effectiveRequest.cohort.patients[patientIndex].id,
+      patientId: effectiveRequest.patients[patientIndex].id,
       teamId: effectiveRequest.teams[teamIndex].id,
     });
   });
-  const summary = summarize(effectiveRequest, teamForPatient, matrix.costs, effectiveWeights, known, primiparous);
+  const summary = summarize(effectiveRequest, teamForPatient, matrix.costs, effectiveWeights);
   response.scores = summary.scores;
   response.teams = summary.teams;
   response.assignmentExplanations = explainAssignments(effectiveRequest, search.assignment, matrix.costs, matrix.candidateCosts, effectiveWeights);
   return response;
 }
 
+function applyMonthOverrides(request: CalculateRequest, matrix: RouteMatrix): RouteMatrix {
+  const hasOverrides = request.teams.some((team) => team.monthOverrides && Object.keys(team.monthOverrides).length > 0);
+  if (!hasOverrides) return matrix;
+
+  const teamIndexById = new Map(request.teams.map((team, index) => [team.id, index]));
+  const patientIndexById = new Map(request.patients.map((patient, index) => [patient.id, index]));
+  const costs = matrix.costs.map((row) => [...row]);
+
+  const isDisabled = (teamId: string, patientId: string, memberId?: string): boolean => {
+    const tIdx = teamIndexById.get(teamId);
+    const pIdx = patientIndexById.get(patientId);
+    if (tIdx === undefined || pIdx === undefined) return false;
+    const month = deliveryMonth(request.patients[pIdx].expectedDeliveryDate);
+    const config = monthTeamConfig(request.teams[tIdx], month);
+    if (!config.enabled) return true;
+    return Boolean(memberId && config.disabledMemberIds.includes(memberId));
+  };
+
+  const unresolvedRoutes = matrix.unresolvedRoutes.filter(
+    (route) => !isDisabled(route.teamId, route.patientId, route.memberId),
+  );
+
+  const candidateCosts = matrix.candidateCosts.flatMap((candidate) => {
+    const tIdx = teamIndexById.get(candidate.teamId);
+    const pIdx = patientIndexById.get(candidate.patientId);
+    if (tIdx === undefined || pIdx === undefined) return [candidate];
+    const month = deliveryMonth(request.patients[pIdx].expectedDeliveryDate);
+    const config = monthTeamConfig(request.teams[tIdx], month);
+    if (!config.enabled) return [];
+    if (config.disabledMemberIds.length === 0) return [candidate];
+    const disabled = new Set(config.disabledMemberIds);
+    const activeMembers = candidate.memberSeconds.filter((member) => !disabled.has(member.memberId));
+    if (activeMembers.length === 0) return [];
+    const meanSeconds = activeMembers.reduce((sum, member) => sum + member.seconds, 0) / activeMembers.length;
+    costs[tIdx][pIdx] = meanSeconds;
+    return [{ ...candidate, meanSeconds, memberSeconds: activeMembers }];
+  });
+
+  return { ...matrix, costs, candidateCosts, unresolvedRoutes };
+}
+
 function validate(request: CalculateRequest): string[] {
   const issues: string[] = [];
   if (!request.requestId.trim()) issues.push("A request token is required.");
-  const half = Number(request.cohort.expectedDeliveryHalf);
-  if (!request.cohort.id.trim() || !monthPattern.test(request.cohort.expectedDeliveryMonth) || !Number.isInteger(half) || half < 1 || half > 4 || request.cohort.revision < 0) {
-    issues.push("Cohort token, delivery period, and non-negative revision are required.");
-  }
-  if (request.cohort.patients.length > maxPatients) {
+  if (request.patients.length > maxPatients) {
     issues.push(`The local optimizer supports at most ${maxPatients} patients per calculation.`);
   }
   if (request.teams.length > maxTeams) {
@@ -189,8 +245,11 @@ function validate(request: CalculateRequest): string[] {
   };
   const teamIds = new Set(request.teams.map((team) => team.id));
   for (const team of request.teams) addId(team.id);
-  for (const patient of request.cohort.patients) {
+  for (const patient of request.patients) {
     addId(patient.id);
+    if (!isValidIsoDate(patient.expectedDeliveryDate)) {
+      issues.push("Each patient must have a valid expected delivery date (YYYY-MM-DD).");
+    }
     const parity: string = patient.parity;
     if (parity !== "primiparous" && parity !== "multiparous") {
       issues.push("Patient parity must be primiparous or multiparous.");
@@ -209,15 +268,54 @@ function validate(request: CalculateRequest): string[] {
 
   let totalMembers = 0;
   for (const team of request.teams) {
-    if (team.minPatients < 0 || team.maxPatients < team.minPatients || team.maxPatients > maxCapacity) {
+    if (!Number.isInteger(team.minPatients) || !Number.isInteger(team.maxPatients) || team.minPatients < 0 || team.maxPatients < team.minPatients || team.maxPatients > maxCapacity) {
       issues.push(`Team capacities must be ordered non-negative integers no greater than ${maxCapacity}.`);
     }
     if (team.members.length === 0) issues.push("Every team must have at least one member.");
     totalMembers += team.members.length;
+    const memberIds = new Set<string>();
     for (const member of team.members) {
       addId(member.id);
+      memberIds.add(member.id);
       const locationIssue = validateLocation(member.location);
       if (locationIssue) issues.push(locationIssue);
+      if (member.travelMode !== undefined && member.travelMode !== "BICYCLE" && member.travelMode !== "TRANSIT" && member.travelMode !== "DRIVE") {
+        issues.push("Member travel mode must be BICYCLE, TRANSIT, or DRIVE.");
+      }
+    }
+    for (const [month, count] of Object.entries(team.existingMonthlyLoads ?? {})) {
+      if (!monthPattern.test(month) || !Number.isInteger(count) || count < 0) {
+        issues.push("Existing monthly loads must use YYYY-MM keys and non-negative integer counts.");
+        break;
+      }
+    }
+    for (const [year, load] of Object.entries(team.existingYearlyLoads ?? {})) {
+      const counts = [load.assignedCount, load.primiparousCount ?? 0, load.multiparousCount ?? 0, load.pec100Count ?? 0];
+      if (!yearPattern.test(year) || counts.some((count) => !Number.isInteger(count) || count < 0)) {
+        issues.push("Existing yearly loads must use YYYY keys and non-negative integer counts.");
+        break;
+      }
+    }
+    for (const [month, override] of Object.entries(team.monthOverrides ?? {})) {
+      if (!monthPattern.test(month)) {
+        issues.push("Month overrides must use YYYY-MM keys.");
+        break;
+      }
+      const min = override.minPatients ?? team.minPatients;
+      const max = override.maxPatients ?? team.maxPatients;
+      if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max < min || max > maxCapacity) {
+        issues.push(`Team capacities must be ordered non-negative integers no greater than ${maxCapacity}.`);
+        break;
+      }
+      const disabled = new Set(override.disabledMemberIds ?? []);
+      if ([...disabled].some((id) => !memberIds.has(id))) {
+        issues.push("Disabled member overrides must reference members of the same team.");
+        break;
+      }
+      if (override.enabled !== false && disabled.size >= team.members.length) {
+        issues.push("Every active team must have at least one active member.");
+        break;
+      }
     }
   }
   if (totalMembers > maxMembers) {
@@ -236,7 +334,7 @@ function validate(request: CalculateRequest): string[] {
   if (!finite(request.settings.referenceTravelTimeMinutes) || request.settings.referenceTravelTimeMinutes <= 0) {
     issues.push("Reference travel time must be positive.");
   }
-  const { known } = parityTotals(request.cohort.patients);
+  const { known } = parityTotals(request.patients, request.teams);
   if (known === 0 && weights.capacity + weights.geography <= 0) {
     issues.push("Capacity or geography must have a positive weight when parity is unavailable.");
   }
@@ -264,7 +362,7 @@ function validateMatrix(matrix: RouteMatrix, teamCount: number, patientCount: nu
 }
 
 function routeElementCount(request: CalculateRequest): number {
-  let elements = request.settings.birthCentre ? request.cohort.patients.length : 0;
-  for (const team of request.teams) elements += team.members.length * request.cohort.patients.length;
+  let elements = request.settings.birthCentre ? request.patients.length : 0;
+  for (const team of request.teams) elements += team.members.length * request.patients.length;
   return elements;
 }

@@ -2,7 +2,7 @@ import type { CalculateResponse } from "../response";
 import type { CalculateRequest } from "../types";
 
 export type Weights = CalculateRequest["settings"]["weights"];
-export type Location = CalculateRequest["cohort"]["patients"][number]["location"];
+export type Location = CalculateRequest["patients"][number]["location"];
 export type TeamSummary = CalculateResponse["teams"][number];
 export type CandidateTravelCost = CalculateResponse["candidateTravelCosts"][number];
 export type MemberSeconds = CandidateTravelCost["memberSeconds"][number];
@@ -22,5 +22,6 @@ export interface RouteProvider {
   name: string;
   routingPreference: string;
   routeModesPerPair: number;
+  estimateElements?: (request: CalculateRequest) => number;
   compute(request: CalculateRequest, signal?: AbortSignal): Promise<RouteMatrix>;
 }

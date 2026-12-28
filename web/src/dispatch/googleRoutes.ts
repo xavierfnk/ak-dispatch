@@ -1,4 +1,4 @@
-import type { CalculateRequest } from "../types";
+import { DEFAULT_TRAVEL_MODE, type CalculateRequest, type TravelMode } from "../types.ts";
 import type { CandidateTravelCost, Location, MemberSeconds, RouteMatrix, RouteProvider } from "./types";
 import { ProviderError } from "./errors.ts";
 
@@ -9,7 +9,8 @@ const maxTransitElements = 100;
 const waypointsPerSide = 25;
 const maxGoogleResponse = 2 << 20;
 const googleRequestTimeout = 15_000;
-const travelModes = ["BICYCLE", "TRANSIT"] as const;
+const allTravelModes: readonly TravelMode[] = ["BICYCLE", "TRANSIT", "DRIVE"];
+const birthCentreTravelModes: readonly TravelMode[] = ["BICYCLE", "TRANSIT"];
 
 interface MatrixElement {
   originIndex?: number;
@@ -44,29 +45,43 @@ interface MatrixRequest {
   travelMode: string;
 }
 
+function estimateElements(request: CalculateRequest): number {
+  const patientCount = request.patients.length;
+  const memberCount = request.teams.reduce((sum, team) => sum + team.members.length, 0);
+  const birthCentreElements = request.settings.birthCentre ? birthCentreTravelModes.length * patientCount : 0;
+  return memberCount * patientCount + birthCentreElements;
+}
+
 export function googleRoutesProvider(apiKey: string): RouteProvider {
   const key = apiKey.trim();
   return {
     name: "Google Routes API",
-    routingPreference: "SHORTEST_OF_BICYCLE_AND_TRANSIT",
-    routeModesPerPair: travelModes.length,
+    routingPreference: "MEMBER_PREFERRED_TRAVEL_MODE",
+    routeModesPerPair: 1,
+    estimateElements,
     compute: (request, signal) => computeRouteMatrix(key, request, signal),
   };
 }
 
 async function computeRouteMatrix(apiKey: string, request: CalculateRequest, signal?: AbortSignal): Promise<RouteMatrix> {
-  const origins: OriginRef[] = [];
+  const originsByMode: Record<TravelMode, OriginRef[]> = { BICYCLE: [], TRANSIT: [], DRIVE: [] };
   request.teams.forEach((team, teamIndex) => {
     team.members.forEach((member, memberIndex) => {
-      origins.push({ teamIndex, memberIndex, location: member.location });
+      const mode: TravelMode = member.travelMode ?? DEFAULT_TRAVEL_MODE;
+      originsByMode[mode].push({ teamIndex, memberIndex, location: member.location });
     });
   });
-  const patientCount = request.cohort.patients.length;
+  const patientCount = request.patients.length;
   const birthCentre = request.settings.birthCentre;
   const centreIndex = request.teams.length;
-  if (birthCentre) origins.push({ teamIndex: centreIndex, memberIndex: 0, location: birthCentre });
+  if (birthCentre) {
+    for (const mode of birthCentreTravelModes) {
+      originsByMode[mode].push({ teamIndex: centreIndex, memberIndex: 0, location: birthCentre });
+    }
+  }
+  const totalElements = allTravelModes.reduce((sum, mode) => sum + originsByMode[mode].length * patientCount, 0);
   const matrix: RouteMatrix = {
-    elementCount: origins.length * patientCount * travelModes.length,
+    elementCount: totalElements,
     costs: request.teams.map(() => new Array<number>(patientCount).fill(0)),
     candidateCosts: [],
     unresolvedRoutes: [],
@@ -82,17 +97,19 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
     cellErrors.push([Array.from({ length: patientCount }, () => [] as string[])]);
     matrix.birthCentreTravelTimes = [];
   }
-  if (origins.length === 0 || patientCount === 0) return matrix;
+  if (totalElements === 0) return matrix;
 
-  for (const travelMode of travelModes) {
+  for (const travelMode of allTravelModes) {
+    const modeOrigins = originsByMode[travelMode];
+    if (modeOrigins.length === 0) continue;
     const chunkSize = travelMode === "TRANSIT" ? 10 : waypointsPerSide;
     const maxElements = travelMode === "TRANSIT" ? maxTransitElements : maxElementsPerCall;
-    for (let originStart = 0; originStart < origins.length; originStart += chunkSize) {
-      const originEnd = Math.min(originStart + chunkSize, origins.length);
+    for (let originStart = 0; originStart < modeOrigins.length; originStart += chunkSize) {
+      const originEnd = Math.min(originStart + chunkSize, modeOrigins.length);
       for (let destinationStart = 0; destinationStart < patientCount; destinationStart += chunkSize) {
         const destinationEnd = Math.min(destinationStart + chunkSize, patientCount);
-        const originChunk = origins.slice(originStart, originEnd);
-        const patientChunk = request.cohort.patients.slice(destinationStart, destinationEnd);
+        const originChunk = modeOrigins.slice(originStart, originEnd);
+        const patientChunk = request.patients.slice(destinationStart, destinationEnd);
         const body: MatrixRequest = {
           origins: originChunk.map((origin) => ({ waypoint: toWaypoint(origin.location) })),
           destinations: patientChunk.map((patient) => ({ waypoint: toWaypoint(patient.location) })),
@@ -146,7 +163,7 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
   }
 
   request.teams.forEach((team, teamIndex) => {
-    request.cohort.patients.forEach((patient, patientIndex) => {
+    request.patients.forEach((patient, patientIndex) => {
       const memberSeconds: MemberSeconds[] = [];
       let total = 0;
       let complete = true;
@@ -174,7 +191,7 @@ async function computeRouteMatrix(apiKey: string, request: CalculateRequest, sig
     });
   });
   if (birthCentre) {
-    matrix.birthCentreTravelTimes = request.cohort.patients.map((patient, patientIndex) => {
+    matrix.birthCentreTravelTimes = request.patients.map((patient, patientIndex) => {
       const route = bestRoutes[centreIndex][0][patientIndex];
       return route.available
         ? { patientId: patient.id, seconds: route.seconds, travelMode: route.mode }
